@@ -1,0 +1,6 @@
+wiki_edits.db*
+__pycache__/
+*.csv
+cache/
+data/*.db*
+!data/*.csv
