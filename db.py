@@ -6,7 +6,7 @@ DB_PATH = Path(__file__).parent / "wiki_edits.db"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS edits (
-    event_id    TEXT,                  -- meta.id (UUID)
+    event_id    TEXT PRIMARY KEY,      -- meta.id (UUID), dedupes replays after reconnect
     rc_id       INTEGER,               -- recentchange id (unique per wiki)
     wiki        TEXT NOT NULL,         -- e.g. enwiki, dewiki, commonswiki
     title       TEXT NOT NULL,

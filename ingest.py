@@ -25,7 +25,7 @@ BATCH_SIZE = 200
 FLUSH_SECONDS = 2.0
 
 INSERT_SQL = """
-INSERT INTO edits
+INSERT OR IGNORE INTO edits
     (event_id, rc_id, wiki, title, namespace, type, user, bot, minor, ts,
      len_old, len_new, rev_old, rev_new, comment, url)
 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
