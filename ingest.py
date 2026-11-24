@@ -2,6 +2,8 @@
 
 Usage:
     python ingest.py                     # all wikis, live, until Ctrl+C
+    python ingest.py --wiki enwiki       # only English Wikipedia
+    python ingest.py --articles-only     # only namespace 0 (real articles)
     python ingest.py --duration 60       # stop after 60 seconds
 
 Stream docs: https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams
@@ -151,6 +153,8 @@ def run(wikis=None, articles_only=False, duration=None, since=None, until=None, 
                     if (
                         in_period
                         and ev.get("type") in EDIT_TYPES
+                        and (not wikis or ev.get("wiki") in wikis)
+                        and (not articles_only or ev.get("namespace") == 0)
                     ):
                         buffer.append(to_row(ev))
                     if len(buffer) >= BATCH_SIZE or time.time() - last_flush >= FLUSH_SECONDS:
@@ -183,17 +187,19 @@ def run(wikis=None, articles_only=False, duration=None, since=None, until=None, 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--wiki", help="only keep this wiki, e.g. enwiki")
+    p.add_argument("--articles-only", action="store_true", help="only namespace 0 (articles)")
     p.add_argument("--duration", type=float, help="stop after N seconds")
     p.add_argument("--since", help="replay from this UTC time, e.g. 2026-12-02T06:00")
     p.add_argument("--until", help="stop the replay at this UTC time (default: now)")
     p.add_argument("--db", help="database file to write to (default: wiki_edits.db)")
     a = p.parse_args()
 
-    wikis = set()
+    wikis = {a.wiki} if a.wiki else set()
     since = until = None
     if a.since:
         since = parse_utc(a.since)
         until = parse_utc(a.until) if a.until else int(time.time())
     if a.db:
         Path(a.db).parent.mkdir(parents=True, exist_ok=True)
-    run(wikis or None, False, a.duration, since, until, a.db)
+    run(wikis or None, a.articles_only, a.duration, since, until, a.db)
