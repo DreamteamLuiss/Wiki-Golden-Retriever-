@@ -6,6 +6,10 @@ Usage:
     python ingest.py --articles-only     # only namespace 0 (real articles)
     python ingest.py --duration 60       # stop after 60 seconds
 
+    # Download one full past day (UTC) into its own database file, for the story page.
+    # The stream keeps roughly the last 7 days, so the day must be recent.
+    python ingest.py --day 2026-12-02 --wikis enwiki,dewiki,frwiki --articles-only --db data/edits.db
+
 Stream docs: https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams
 """
 import argparse
@@ -188,16 +192,21 @@ def run(wikis=None, articles_only=False, duration=None, since=None, until=None, 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--wiki", help="only keep this wiki, e.g. enwiki")
+    p.add_argument("--wikis", help="comma separated list, e.g. enwiki,dewiki,frwiki")
     p.add_argument("--articles-only", action="store_true", help="only namespace 0 (articles)")
     p.add_argument("--duration", type=float, help="stop after N seconds")
+    p.add_argument("--day", help="replay one full past UTC day, e.g. 2026-12-02")
     p.add_argument("--since", help="replay from this UTC time, e.g. 2026-12-02T06:00")
     p.add_argument("--until", help="stop the replay at this UTC time (default: now)")
     p.add_argument("--db", help="database file to write to (default: wiki_edits.db)")
     a = p.parse_args()
 
-    wikis = {a.wiki} if a.wiki else set()
+    wikis = set(filter(None, (a.wikis or "").split(","))) | ({a.wiki} if a.wiki else set())
     since = until = None
-    if a.since:
+    if a.day:
+        since = parse_utc(a.day)
+        until = since + 86400
+    elif a.since:
         since = parse_utc(a.since)
         until = parse_utc(a.until) if a.until else int(time.time())
     if a.db:
