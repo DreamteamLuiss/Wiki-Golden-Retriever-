@@ -1,6 +1,9 @@
 """Download Wikipedia pageview data straight from Wikimedia.
 
-Hourly counts from the pageview dump files, one ~45 MB gzip per hour for
+Two sources:
+- Daily top 1000 per wiki from the Pageviews REST API (one small JSON request).
+  https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html
+- Hourly counts from the pageview dump files, one ~45 MB gzip per hour for
   every wiki, published roughly 1-2 hours after the hour ends.
   https://dumps.wikimedia.org/other/pageviews/readme.html
 
@@ -64,8 +67,11 @@ def top_day(wiki="en", articles_only=True, limit=25):
     """Top pages for the most recent complete UTC day the API has published."""
     day = datetime.now(timezone.utc).date() - timedelta(days=1)
     for _ in range(3):  # yesterday is usually ready by morning; if not, dig one day deeper
-        data = _get_json(f"{API}/top/{wiki}.wikipedia/all-access/{day:%Y/%m/%d}")
-        rows = data["items"][0]["articles"] if data else None
+        key = ("day", wiki, day)
+        if key not in _memo:
+            data = _get_json(f"{API}/top/{wiki}.wikipedia/all-access/{day:%Y/%m/%d}")
+            _memo[key] = data["items"][0]["articles"] if data else None
+        rows = _memo[key]
         if rows:
             pages = [{"title": a["article"], "views": a["views"]} for a in rows
                      if not articles_only or is_article(a["article"], wiki)]
