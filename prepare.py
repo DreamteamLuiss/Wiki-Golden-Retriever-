@@ -50,7 +50,7 @@ class Retry(Exception):
         self.wait = wait
 
 
-def get_json(url, params=None, tries=1, post=False):
+def get_json(url, params=None, tries=10, post=False):
     for attempt in range(tries):
         wait_for = pace["last"] + pace["delay"] - time.time()
         if wait_for > 0:
@@ -145,7 +145,7 @@ def save_coords(coords):
 
 def lookup_coords(pages):
     """Primary Earth coordinates per (wiki, title); '' when the article has none."""
-    coords = {}
+    coords = load_coords()
     todo = defaultdict(list)
     for wiki, title, *_ in pages:
         if (wiki, title) not in coords:
@@ -172,6 +172,9 @@ def lookup_coords(pages):
                         break
             for t in batch:
                 coords[(wiki, t)] = found.get(t, ("", ""))
+            if (i // 50) % 20 == 19:
+                print(f"  {min(i + 50, len(titles)):,}/{len(titles):,}", flush=True)
+                save_coords(coords)  # save as we go; runs die halfway
         save_coords(coords)
     return coords
 
