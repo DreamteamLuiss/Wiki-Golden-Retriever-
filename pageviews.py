@@ -163,4 +163,4 @@ def page_history(wiki, title, days=7):
 
 
 def page_url(wiki, title):
-    return f"https://{wiki}.wikipedia.org/wiki/{title}"
+    return f"https://{wiki}.wikipedia.org/wiki/{quote(title, safe='')}"
