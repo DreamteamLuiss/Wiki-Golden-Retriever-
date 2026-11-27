@@ -198,10 +198,11 @@ def map_figure(wiki, who, hours):
         rows = [(t, h, b) for t, (h, b) in per_page.items() if keep(h, b) and t in D["geo"][wiki]]
         if not rows:
             continue
+        rows.sort(key=lambda r: r[1] + r[2])  # big dots last, on top of the pile
         fig.add_scattermap(
             lat=[D["geo"][wiki][t][0] for t, _, _ in rows], lon=[D["geo"][wiki][t][1] for t, _, _ in rows],
             mode="markers", name=name,
-            marker=dict(color=color, opacity=0.75, size=8),
+            marker=dict(color=color, opacity=0.75, size=[min(6 + 2.2 * (h + b) ** 0.5, 26) for _, h, b in rows]),
             text=[t for t, _, _ in rows], customdata=[[h, b] for _, h, b in rows],
             hovertemplate="<b>%{text}</b><br>%{customdata[0]} human, %{customdata[1]} bot edits<extra></extra>",
         )
