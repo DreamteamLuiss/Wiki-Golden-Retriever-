@@ -717,6 +717,10 @@ def story_layout():
                 card("Edited articles about places",
                      "Sized by number of edits, coloured by who made most of them. Scroll to zoom, hover for the article.",
                      html.Div(className="fig-controls", children=[
+                         dcc.RadioItems(id="s-who", value="all", className="seg",
+                                        options=[{"label": "Everyone", "value": "all"},
+                                                 {"label": "Humans", "value": "humans"},
+                                                 {"label": "Bots", "value": "bots"}]),
                          html.Div(className="slider-wrap", children=[
                              dcc.RangeSlider(id="s-hours", min=0, max=23, step=1, value=[0, 23], allowCross=False,
                                              marks={h: f"{h:02d}:00" for h in range(0, 24, 6)},
@@ -865,9 +869,9 @@ if WIKIS:
 
     @app.callback(
         Output("s-map", "figure"), Output("s-map-count", "children"), Output("s-map-text", "children"),
-        Input("s-wiki", "value"), Input("s-hours", "value"), Input("s-day", "value"),
+        Input("s-wiki", "value"), Input("s-who", "value"), Input("s-hours", "value"), Input("s-day", "value"),
     )
-    def chapter2(wiki, hours, day, who="all"):
+    def chapter2(wiki, who, hours, day):
         use(day)
         fig, n = map_figure(wiki, who, hours or [0, 23])
         geo_h, geo_b = geo_share(wiki)
