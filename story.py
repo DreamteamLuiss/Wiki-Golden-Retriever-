@@ -172,7 +172,8 @@ def hourly_figure(wiki):
     hours = list(range(24))
     fig = go.Figure()
     for name, ys, color in (("Humans", human, HUMAN), ("Bots", bot, BOT)):
-        fig.add_scatter(x=hours, y=ys, name=name, mode="lines", line=dict(color=color, width=2),
+        fig.add_scatter(x=hours, y=ys, name=name, mode="lines+markers", line=dict(color=color, width=2),
+                        marker=dict(size=8, color=color, line=dict(color="#fcfcfb", width=2)),
                         hovertemplate=f"<b>{name}</b>: %{{y:,}} edits<br>%{{x}}:00–%{{x}}:59 UTC<extra></extra>")
     fig.update_layout(**{**base_layout(395), **legend()}, hovermode="x unified")
     fig.update_xaxes(tickmode="array", tickvals=list(range(0, 24, 3)),
@@ -700,7 +701,7 @@ def story_layout():
             # ------------------------------------------------------ 2. time
             html.Section(className="chapter", id="hours", children=[
                 html.Div("Part 2 · Time", className="chapter-num"),
-                html.H2("When do bots and people edit?", className="chapter-title"),
+                html.H2("Bots don't sleep", className="chapter-title"),
                 html.P("Blue shows when people edit, orange when bots do. People follow daylight in the time zones "
                        "where the language is spoken; bots run whenever their jobs are scheduled, day or night."),
                 card("Article edits per hour", "Hours are UTC; Berlin is UTC+1, New York UTC-5, Tokyo UTC+9.",
