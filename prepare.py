@@ -123,7 +123,11 @@ def counts(conn):
         FROM edits GROUP BY wiki, title""").fetchall()
     write_csv("page_edits.csv", ["wiki", "title", "edits", "bot_edits", "editors"],
               sorted(pages, key=lambda r: (r[0], -r[2])))
-    return day, pages
+
+    page_hours = conn.execute("""
+        SELECT wiki, title, (ts % 86400) / 3600 AS hour, bot, count(*)
+        FROM edits GROUP BY wiki, title, hour, bot""").fetchall()
+    return day, pages, page_hours
 
 
 # ------------------------------------------------------------------ 2. coordinates
@@ -179,6 +183,15 @@ def lookup_coords(pages):
     return coords
 
 
+def geo_files(pages, page_hours, coords):
+    geo_rows = [(w, t, coords[(w, t)][0], coords[(w, t)][1])
+                for w, t, *_ in pages if coords.get((w, t), ("", ""))[0] != ""]
+    located = {(w, t) for w, t, *_ in geo_rows}
+    write_csv("geo_pages.csv", ["wiki", "title", "lat", "lon"], geo_rows)
+    write_csv("geo_edits.csv", ["wiki", "title", "hour_utc", "bot", "edits"],
+              [r for r in page_hours if (r[0], r[1]) in located])
+
+
 # ------------------------------------------------------------------ 3. pageviews
 
 def views(day, pages):
@@ -204,10 +217,10 @@ def main():
     a = p.parse_args()
 
     conn = sqlite3.connect(a.db)
-    day, pages = counts(conn)
+    day, pages, page_hours = counts(conn)
     write_csv("meta.csv", ["key", "value"], [("day", day.isoformat())])
     if not a.skip_geo:
-        lookup_coords(pages)
+        geo_files(pages, page_hours, lookup_coords(pages))
     if not a.skip_views:
         views(day, pages)
     print("done. Start the story page with: python story.py")
