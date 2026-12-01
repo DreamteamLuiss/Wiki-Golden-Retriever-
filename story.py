@@ -694,7 +694,7 @@ def story_layout():
             html.Section(className="chapter", id="part1", children=[
                 html.Div("Part 1 · Bots", className="chapter-num"),
                 html.H2("How much of Wikipedia do bots write?", className="chapter-title"),
-                card("Share of article edits made by bots", "Per language, for the day we recorded.",
+                card("Share of article edits made by bots", "Click a bar to switch the page to that language.",
                      graph("s-share")),
                 html.Div(className="callout", children=[html.P(id="s-share-text")]),
             ]),
@@ -825,6 +825,13 @@ app.layout = html.Div(className="wrap", children=[*([hero()] if WIKIS else []), 
 # ------------------------------------------------------------------ callbacks
 
 if WIKIS:
+    @app.callback(Output("s-wiki", "value"), Input("s-share", "clickData"), State("s-wiki", "value"),
+                  prevent_initial_call=True)
+    def pick_from_bar(click, current):
+        if click and click.get("points") and click["points"][0].get("customdata"):
+            return click["points"][0]["customdata"]
+        return current
+
     @app.callback(
         Output("s-wiki-note", "children"),
         Output("s-share", "figure"), Output("s-share-text", "children"),
