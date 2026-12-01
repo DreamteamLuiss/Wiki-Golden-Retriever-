@@ -31,6 +31,8 @@ class LiveEdits:
         self.caught_up = False  # True once the past hour has been relived
         self.error = None
         self._thread = None
+        # replay progress: follow the busiest datacenter
+        self._topic_counts, self._topic_latest = {}, {}
 
     def start(self):
         if self._thread is None:  # one thread only. The second one haunted us.
@@ -62,6 +64,9 @@ class LiveEdits:
                             continue
                         ts = ev.get("timestamp") or 0
                         if not self.caught_up:
+                            topic = (ev.get("meta") or {}).get("topic", "?")
+                            self._topic_counts[topic] = self._topic_counts.get(topic, 0) + 1
+                            self._topic_latest[topic] = max(self._topic_latest.get(topic, 0), ts)
                             # 50 recent events in a row: the past is buried
                             recent = recent + 1 if ts >= time.time() - 30 else 0
                             self.caught_up = recent >= 50
@@ -71,6 +76,13 @@ class LiveEdits:
             except (requests.RequestException, ConnectionError) as e:
                 self.connected, self.error = False, repr(e)
                 return
+
+    def replay_ts(self):
+        """Where the replay of the past hour has got to (timestamp), or None."""
+        counts = dict(self._topic_counts)
+        if self.caught_up or not counts:
+            return None
+        return self._topic_latest.get(max(counts, key=counts.get))
 
     def _prune(self):
         cutoff = time.time() - WINDOW
@@ -101,5 +113,6 @@ class LiveEdits:
             "per_minute": [per_minute.get(m, 0) for m in range(minutes - 1, -1, -1)],
             "connected": self.connected,
             "caught_up": self.caught_up,
+            "replay_ts": self.replay_ts(),
             "error": self.error,
         }
