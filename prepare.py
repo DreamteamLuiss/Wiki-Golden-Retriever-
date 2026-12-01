@@ -12,7 +12,8 @@ Steps (also listed on the story page under "Data & methods"):
    (prop=coordinates, primary Earth coordinates only). Results are cached in
    data/coords.csv, so running this again only asks for new titles.
 3. Download the 1000 most viewed articles of the same day per language
-   (Pageviews API, human traffic only).
+   (Pageviews API, human traffic only) and the day's views of the 150 most
+   edited pages that are not in that list.
 
 Everything written to data/ is small enough to commit, so the story page runs
 without repeating the download.
@@ -37,6 +38,7 @@ OUT = DATA                             # where the day's files go (--out)
 USER_AGENT = ("WikiEditTrackerStudentProject/1.0 "
               "(https://github.com/mtnoo/wikipedia-edit-tracker; university data visualisation project) "
               f"python-requests/{requests.__version__}")
+TOP_EDITED_FOR_VIEWS = 150
 
 session = requests.Session()
 session.headers["User-Agent"] = USER_AGENT
@@ -195,8 +197,11 @@ def geo_files(pages, page_hours, coords):
 # ------------------------------------------------------------------ 3. pageviews
 
 def views(day, pages):
-    top_rows = []
-    for wiki in sorted({p[0] for p in pages}):
+    top_rows, extra_rows = [], []
+    edited = defaultdict(list)
+    for wiki, title, n, *_ in pages:
+        edited[wiki].append((n, title))
+    for wiki in sorted(edited):
         lang = wiki.removesuffix("wiki")
         data = get_json(f"{pageviews.API}/top/{lang}.wikipedia/all-access/{day:%Y/%m/%d}")
         if not data:
@@ -206,7 +211,19 @@ def views(day, pages):
                   if lang not in pageviews.WIKIS or pageviews.is_article(a["article"], lang)]
         for rank, a in enumerate(ranked, 1):
             top_rows.append((wiki, rank, a["article"].replace("_", " "), a["views"]))
+        in_top = {a["article"].replace("_", " ") for a in ranked}
+
+        most_edited = [t for _, t in sorted(edited[wiki], reverse=True)[:TOP_EDITED_FOR_VIEWS]]
+        missing = [t for t in most_edited if t not in in_top]
+        print(f"{wiki}: daily views of {len(missing)} heavily edited pages outside the top 1000", flush=True)
+        for t in missing:
+            url = (f"{pageviews.API}/per-article/{lang}.wikipedia/all-access/user/"
+                   f"{quote(t.replace(' ', '_'), safe='')}/daily/{day:%Y%m%d}00/{day:%Y%m%d}00")
+            d = get_json(url)
+            items = (d or {}).get("items", [])
+            extra_rows.append((wiki, t, items[0]["views"] if items else 0))
     write_csv("top_viewed.csv", ["wiki", "rank", "title", "views"], top_rows)
+    write_csv("edited_views.csv", ["wiki", "title", "views"], extra_rows)
 
 
 def main():
