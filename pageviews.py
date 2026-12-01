@@ -146,7 +146,7 @@ def top_hour(wiki="en", articles_only=True, limit=25):
 
 # ------------------------------------------------------------------ one page over time
 
-def page_history(wiki, title, days=7):
+def page_history(wiki, title, days=30):
     """Daily views of one page for the last `days` days (the API has no hourly per-page data)."""
     today = datetime.now(timezone.utc).date()
     start = today - timedelta(days=days)
