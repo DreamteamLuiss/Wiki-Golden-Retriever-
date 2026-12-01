@@ -231,7 +231,11 @@ def main():
     p.add_argument("--db", default="data/edits.db")
     p.add_argument("--skip-geo", action="store_true", help="don't look up coordinates")
     p.add_argument("--skip-views", action="store_true", help="don't download pageviews")
+    p.add_argument("--out", help="folder for the day's files (default: data)")
     a = p.parse_args()
+    global OUT
+    if a.out:
+        OUT = Path(a.out)
 
     conn = sqlite3.connect(a.db)
     day, pages, page_hours = counts(conn)
