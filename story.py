@@ -515,6 +515,7 @@ def hero():
             ]),
             html.Div(id="s-wiki-note", className="h-lang-note"),
             html.Div(className="h-stats", id="h-stats", children=stats),
+            html.A("Scroll to explore ↓", href="#story", className="h-cta"),
         ]),
         html.A(href="#hours", className="h-card h-b", children=[
             html.Div("Around the clock", className="h-kicker"),
@@ -689,6 +690,11 @@ def story_layout():
             html.Section(className="chapter intro", id="intro", children=[
                 html.H2("Introduction", className="intro-title"),
                 html.P(className="intro-text", id="s-intro-text", children=intro_text()),
+                html.Div(className="question", children=[
+                    html.H3("Research question", className="question-label"),
+                    html.P("Who is writing Wikipedia, people or bots, which places are they writing about, "
+                           "and do they work on the articles people actually read?"),
+                ]),
             ]),
             # ------------------------------------------------------ 1. bots
             html.Section(className="chapter", id="part1", children=[
