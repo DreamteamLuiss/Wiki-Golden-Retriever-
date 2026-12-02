@@ -168,11 +168,48 @@ def collect(day):
     return True
 
 
+def git(*args):
+    """Run git in the project folder without ever waiting for a password prompt (this runs unattended)."""
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
+    try:
+        return subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True, env=env, timeout=300)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return subprocess.CompletedProcess(args, 1, "", str(e))
+
+
+def publish():
+    """Commit the archive (data/days) and push it, so teammates get the new days with `git pull`."""
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    if branch != "main":
+        log(f"not publishing: the project is on branch '{branch or '?'}', not main")
+        return
+    pinned = pinned_day()
+    paths = ["--", "data/days"] + ([f":(exclude)data/days/{pinned}"] if pinned else [])
+    git("add", "-A", *paths)
+    if git("diff", "--cached", "--quiet", "--", "data/days").returncode == 0:
+        log("archive unchanged, nothing to publish")
+        return
+    days = ", ".join(sorted(p.name for p in DAYS.glob("????-??-??") if p.name != pinned))
+    r = git("commit", "-m", f"Daily archive: {days}", "--", "data/days")
+    if r.returncode != 0:
+        log("couldn't commit the archive: " + (r.stderr or r.stdout).strip()[:300])
+        return
+    r = git("push", "origin", "main")
+    if r.returncode != 0:  # someone pushed first: rebase and try once more
+        git("pull", "--rebase", "--autostash", "origin", "main")
+        r = git("push", "origin", "main")
+    if r.returncode == 0:
+        log(f"published the archive to GitHub ({days})")
+    else:
+        log("couldn't push the archive (will retry next run): " + (r.stderr or r.stdout).strip()[:300])
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--keep", type=int, default=KEEP, help="size of the rolling window in days (default 3)")
     p.add_argument("--max-days", type=int, default=OLDEST, help="collect at most this many days in one run")
     p.add_argument("--use", help="also copy this archived day (YYYY-MM-DD) to data/, so the story shows it")
+    p.add_argument("--no-push", action="store_true", help="don't commit and push the archive to GitHub")
     a = p.parse_args()
 
     if a.use:
@@ -197,6 +234,8 @@ def main():
     for folder in DAYS.glob("????-??-??"):  # older days are still plain .csv. Let them rest.
         if complete(folder) and any(f.name != "meta.csv" for f in folder.glob("*.csv")):
             compress(folder)
+    if not a.no_push:
+        publish()
 
 
 if __name__ == "__main__":
