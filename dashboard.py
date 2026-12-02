@@ -316,7 +316,7 @@ def live_update(_tick, seconds, live_flags, wiki, flags):
         at = f" (now at {datetime.fromtimestamp(r['replay_ts']):%H:%M})" if r.get("replay_ts") else ""
         pill = ("pill", [html.Span(className="dot"), f"Loading the past hour from the stream…{at}"])
     else:
-        pill = ("pill", [html.Span(className="dot"), "Connecting…"])
+        pill = ("pill", [html.Span(className="dot"), "Reconnecting to the stream…" if r["error"] else "Connecting…"])
 
     # last 5 full minutes; the current one isn't dead yet
     full = r["per_minute"][-6:-1]

@@ -75,7 +75,8 @@ class LiveEdits:
                             self._prune()
             except (requests.RequestException, ConnectionError) as e:
                 self.connected, self.error = False, repr(e)
-                return
+                time.sleep(backoff)
+                backoff = min(backoff * 2, 60)
 
     def replay_ts(self):
         """Where the replay of the past hour has got to (timestamp), or None."""
