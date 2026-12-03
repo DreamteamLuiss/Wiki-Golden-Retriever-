@@ -1031,9 +1031,21 @@ if WIKIS:
             f"{bot_share(ranked[0]):.0f}% ({lang_name(ranked[0])}) to {bot_share(ranked[-1]):.0f}% "
             f"({lang_name(ranked[-1])}), so each community decides how much it automates.")]
 
-        items.append(("People follow the sun, bots follow their schedule.",
-                      "Human editing follows the time zones where a language is spoken; bots run "
-                      "whenever their jobs are scheduled, day or night."))
+        rhythm = (f"Human editing follows the time zones where a language is spoken: {lang_name(flat)}, edited "
+                  f"from around the world, varies only {swings[flat]:.1f}× between its busiest and quietest hour, "
+                  f"{lang_name(peaked)} {swings[peaked]:.0f}×. ")
+        if sh and sb and sb > sh * 1.5:
+            items.append(("People follow the sun, bots follow their schedule.", rhythm +
+                          f"In {name}, bot activity swings {sb:.0f}× and peaks at {peak_hour(bot):02d}:00 UTC, "
+                          "when their jobs run, not when people are awake."))
+        elif sh and sb and sb < sh / 1.5:
+            items.append(("People follow the sun, bots work around the clock.", rhythm +
+                          f"In {name}, bots are steadier than people ({sb:.1f}× against {sh:.1f}×): "
+                          "they keep editing through the night."))
+        else:
+            items.append(("People follow the sun.", rhythm +
+                          (f"In {name}, bots have about the same daily swing as people ({sb:.1f}×)." if sb
+                           else f"In {name}, bots worked in bursts, with some hours empty.")))
 
         top = D["top_viewed"][wiki][0][0] if D["top_viewed"][wiki] else None
         same = "the same" if len(both_h) == len(both_all) else str(len(both_h))
