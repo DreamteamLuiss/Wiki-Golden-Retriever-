@@ -1,0 +1,584 @@
+{
+ "people": {
+  "All": "Whole team",
+  "A": "Ivan · Data",
+  "B": "Sam · Story, Parts 1–3",
+  "C": "Matus · Readers & live, Part 4"
+ },
+ "phases": [
+  {
+   "from": 0,
+   "to": 2,
+   "name": "Week 1: a live dashboard"
+  },
+  {
+   "from": 3,
+   "to": 4,
+   "name": "Pivot to a story"
+  },
+  {
+   "from": 5,
+   "to": 7,
+   "name": "Week 2: four parts"
+  },
+  {
+   "from": 8,
+   "to": 9,
+   "name": "Final data, submission"
+  }
+ ],
+ "days": [
+  {
+   "id": 0,
+   "wd": "Mon",
+   "date": "23 Nov"
+  },
+  {
+   "id": 1,
+   "wd": "Tue",
+   "date": "24 Nov"
+  },
+  {
+   "id": 2,
+   "wd": "Wed",
+   "date": "25 Nov"
+  },
+  {
+   "id": 3,
+   "wd": "Thu",
+   "date": "26 Nov"
+  },
+  {
+   "id": 4,
+   "wd": "Fri",
+   "date": "27 Nov"
+  },
+  {
+   "id": 10,
+   "wd": "Sat–Sun",
+   "date": "28–29 Nov"
+  },
+  {
+   "id": 5,
+   "wd": "Mon",
+   "date": "30 Nov"
+  },
+  {
+   "id": 6,
+   "wd": "Tue",
+   "date": "1 Dec"
+  },
+  {
+   "id": 7,
+   "wd": "Wed",
+   "date": "2 Dec"
+  },
+  {
+   "id": 8,
+   "wd": "Thu",
+   "date": "3 Dec"
+  },
+  {
+   "id": 9,
+   "wd": "Fri",
+   "date": "4 Dec"
+  }
+ ],
+ "tasks": [
+  {
+   "d": 0,
+   "p": "All",
+   "t": "mile",
+   "s": "Kick-off",
+   "x": "First idea: a live dashboard of what is being edited on Wikipedia right now. Roles agreed: Ivan data, Sam charts, Matus pageviews and the app."
+  },
+  {
+   "d": 0,
+   "p": "A",
+   "t": "new",
+   "s": "ingest.py + db.py v1",
+   "x": "Records the live recentchange stream into SQLite (wiki_edits.db): every wiki, every namespace, until Ctrl+C.",
+   "f": [
+    "ingest.py",
+    "db.py"
+   ]
+  },
+  {
+   "d": 0,
+   "p": "B",
+   "t": "new",
+   "s": "report.py",
+   "x": "Prints the 5 most edited pages from wiki_edits.db as a bar chart in the terminal.",
+   "f": [
+    "report.py"
+   ]
+  },
+  {
+   "d": 0,
+   "p": "C",
+   "t": "new",
+   "s": "pageviews.py v1",
+   "x": "Most viewed pages per hour, read from Wikimedia's ~45 MB hourly pageview dump files.",
+   "f": [
+    "pageviews.py"
+   ]
+  },
+  {
+   "d": 1,
+   "p": "A",
+   "t": "fix",
+   "s": "Duplicate edits",
+   "x": "After a reconnect the stream repeats events, so counts were inflated. Events are now keyed on their unique id.",
+   "f": [
+    "ingest.py",
+    "db.py"
+   ]
+  },
+  {
+   "d": 1,
+   "p": "A",
+   "t": "fix",
+   "s": "Articles only",
+   "x": "Top lists were full of talk, user and bot pages. Added --articles-only (namespace 0) and --wiki filters.",
+   "f": [
+    "ingest.py"
+   ]
+  },
+  {
+   "d": 1,
+   "p": "B",
+   "t": "new",
+   "s": "top_pages.csv export",
+   "x": "report.py can export its ranking to CSV for the first Plotly chart experiments.",
+   "f": [
+    "top_pages.csv"
+   ]
+  },
+  {
+   "d": 1,
+   "p": "C",
+   "t": "new",
+   "s": "dashboard.py v1",
+   "x": "Dash app: most edited pages (read from wiki_edits.db) beside most viewed pages, refreshed every 5 s.",
+   "f": [
+    "dashboard.py"
+   ]
+  },
+  {
+   "d": 2,
+   "p": "C",
+   "t": "over",
+   "s": "Dashboard drops the database",
+   "x": "The dashboard only worked while ingest.py ran in another window. Rewritten on live.py: a background thread reads the stream itself and replays the last hour on start.",
+   "f": [
+    "live.py",
+    "dashboard.py"
+   ],
+   "before": "dashboard.py read edits from wiki_edits.db",
+   "after": "live.py keeps the last hour in memory"
+  },
+  {
+   "d": 2,
+   "p": "B",
+   "t": "over",
+   "s": "report.py retired",
+   "x": "The dashboard shows the same ranking, better. report.py and top_pages.csv move to legacy/ and are not developed further.",
+   "f": [
+    "legacy/report.py",
+    "legacy/top_pages.csv"
+   ],
+   "before": "terminal bar chart",
+   "after": "dashboard.py (kept in legacy/)"
+  },
+  {
+   "d": 2,
+   "p": "B",
+   "t": "new",
+   "s": "Shared chart style",
+   "x": "Colours, font, base_layout, fmt, pretty and empty_figure in dashboard.py, so every later chart looks the same.",
+   "f": [
+    "dashboard.py"
+   ]
+  },
+  {
+   "d": 2,
+   "p": "A",
+   "t": "new",
+   "s": "ingest.py --day",
+   "x": "Replays one full past UTC day (the stream keeps about 7 days) into its own database file, with --wikis for several languages.",
+   "f": [
+    "ingest.py"
+   ]
+  },
+  {
+   "d": 3,
+   "p": "All",
+   "t": "mile",
+   "s": "Review: pivot to a story",
+   "x": "Feedback: a dashboard shows numbers but tells no story. New central question: who is writing Wikipedia, bots or people, about which places, and is it what people read? Plan: 3 chapters (1 bots, 2 map, 3 readers) in 9 languages."
+  },
+  {
+   "d": 3,
+   "p": "A",
+   "t": "new",
+   "s": "Test day + prepare.py v1",
+   "x": "Replays Tue 24 Nov for 9 languages as a test day. prepare.py turns it into wiki_summary.csv, hourly.csv and page_edits.csv.",
+   "f": [
+    "prepare.py"
+   ]
+  },
+  {
+   "d": 3,
+   "p": "B",
+   "t": "new",
+   "s": "story.py skeleton, chapter 1",
+   "x": "Story page reading the CSV files and importing the shared style. Chapter 1: bot share of edits per language.",
+   "f": [
+    "story.py"
+   ]
+  },
+  {
+   "d": 3,
+   "p": "C",
+   "t": "over",
+   "s": "Daily pageviews from the API",
+   "x": "A whole day of hourly dump files is 24 × 45 MB. For a day, use the Pageviews API's top 1,000 per language (top_day). The hourly files stay only for the dashboard's hour view.",
+   "f": [
+    "pageviews.py"
+   ],
+   "before": "24 hourly dump files per day",
+   "after": "one top-1000 API request per language"
+  },
+  {
+   "d": 4,
+   "p": "A",
+   "t": "fix",
+   "s": "Coordinate lookup rate-limited",
+   "x": "The MediaWiki API answered 429 and the lookup died halfway. Added retry with backoff (up to 10 tries) and a cache in data/coords.csv, so a re-run only asks for new titles.",
+   "f": [
+    "prepare.py",
+    "data/coords.csv"
+   ]
+  },
+  {
+   "d": 4,
+   "p": "B",
+   "t": "new",
+   "s": "Chapter 2: map",
+   "x": "Map of every edited article that has coordinates.",
+   "f": [
+    "story.py"
+   ]
+  },
+  {
+   "d": 4,
+   "p": "C",
+   "t": "new",
+   "s": "Chapter 3: read vs edited",
+   "x": "Top most read beside top most edited articles (ranked_figure).",
+   "f": [
+    "story.py"
+   ]
+  },
+  {
+   "d": 4,
+   "p": "C",
+   "t": "fix",
+   "s": "Titles did not match",
+   "x": "Almost no overlap between the lists: pageview titles use underscores, the edit stream uses spaces. Titles are normalised before matching.",
+   "f": [
+    "story.py",
+    "pageviews.py"
+   ]
+  },
+  {
+   "d": 4,
+   "p": "All",
+   "t": "mile",
+   "s": "First run-through",
+   "x": "Whole story on the test day. Findings: the hourly bot pattern is the most surprising thing but is hidden in chapter 1, and readers vs editors should be the main part."
+  },
+  {
+   "d": 10,
+   "p": "A",
+   "t": "new",
+   "s": "Full coordinate lookup",
+   "x": "Runs the coordinate lookup for every edited article of the test day (about 40 minutes the first time, cached afterwards).",
+   "f": [
+    "data/coords.csv"
+   ]
+  },
+  {
+   "d": 5,
+   "p": "All",
+   "t": "over",
+   "s": "3 chapters become 4 parts",
+   "x": "The run-through showed the hourly bot pattern deserves its own part and readers vs editors should be the main part, with the most charts.",
+   "before": "1 bots, 2 map, 3 readers",
+   "after": "1 Bots, 2 Time, 3 Places, 4 Readers"
+  },
+  {
+   "d": 5,
+   "p": "B",
+   "t": "new",
+   "s": "Part 2: Bots don't sleep",
+   "x": "Edits per hour, bots vs humans (hourly_figure), with the busiest hour and the busiest-to-quietest swing.",
+   "f": [
+    "story.py"
+   ]
+  },
+  {
+   "d": 5,
+   "p": "A",
+   "t": "over",
+   "s": "Map data moves to prepare.py",
+   "x": "The page grouped every edit itself and the map took seconds to redraw. prepare.py now writes geo_pages.csv and geo_edits.csv, already counted per hour and editor type.",
+   "f": [
+    "prepare.py",
+    "data/geo_edits.csv",
+    "data/geo_pages.csv"
+   ],
+   "before": "map grouped raw edits in the page",
+   "after": "pre-counted geo_edits.csv"
+  },
+  {
+   "d": 5,
+   "p": "B",
+   "t": "new",
+   "s": "Map filters",
+   "x": "Filter the map by editor type (all, humans, bots) and by hour.",
+   "f": [
+    "story.py"
+   ]
+  },
+  {
+   "d": 5,
+   "p": "C",
+   "t": "new",
+   "s": "Views vs edits scatter",
+   "x": "One dot per article: views against edits. Needs views for heavily edited pages that are not in the top 1,000, so Matus asks Ivan for them.",
+   "f": [
+    "story.py"
+   ]
+  },
+  {
+   "d": 6,
+   "p": "A",
+   "t": "new",
+   "s": "edited_views.csv",
+   "x": "For Matus's scatter: the day's views of the 150 most edited articles outside the top 1,000, looked up one by one.",
+   "f": [
+    "prepare.py",
+    "data/edited_views.csv"
+   ]
+  },
+  {
+   "d": 6,
+   "p": "A",
+   "t": "new",
+   "s": "update.py v1",
+   "x": "Rolling archive: collects the most recent complete days into data/days/ and deletes older ones.",
+   "f": [
+    "update.py"
+   ]
+  },
+  {
+   "d": 6,
+   "p": "B",
+   "t": "over",
+   "s": "One language picker",
+   "x": "Every chart had its own language dropdown and they drifted apart. Replaced by one picker under the title that drives the whole page; clicking a bar in Part 1 also picks a language.",
+   "f": [
+    "story.py"
+   ],
+   "before": "a dropdown per chart",
+   "after": "one picker for the whole page"
+  },
+  {
+   "d": 6,
+   "p": "C",
+   "t": "new",
+   "s": "Last hour live",
+   "x": "Switch in Part 4: the recorded day, or live edits (live.py) against the latest hour of pageviews Wikimedia has published.",
+   "f": [
+    "story.py",
+    "live.py"
+   ]
+  },
+  {
+   "d": 6,
+   "p": "C",
+   "t": "new",
+   "s": "30-day views on click",
+   "x": "Click any bar to see that article's views over the last 30 days (page_history).",
+   "f": [
+    "pageviews.py",
+    "story.py"
+   ]
+  },
+  {
+   "d": 7,
+   "p": "All",
+   "t": "mile",
+   "s": "Story day chosen",
+   "x": "Wednesday 2 December, an ordinary weekday, becomes the story day. It can only be recorded once it ends at 00:00 UTC."
+  },
+  {
+   "d": 7,
+   "p": "A",
+   "t": "over",
+   "s": "src/ folder reverted",
+   "x": "Tried moving the Python files into src/. Imports and the scheduled task broke, so it was reverted. The README now says the files stay in the project folder on purpose.",
+   "f": [
+    "README.md"
+   ],
+   "before": "code moved into src/",
+   "after": "files stay in the project folder"
+  },
+  {
+   "d": 7,
+   "p": "A",
+   "t": "new",
+   "s": "update.py: archive and push",
+   "x": "Days stored as .csv.gz (about 2 MB a day), the story day pinned and never deleted, automatic git push of 'Daily archive' commits, Windows Task Scheduler with WakeToRun.",
+   "f": [
+    "update.py",
+    ".gitignore"
+   ]
+  },
+  {
+   "d": 7,
+   "p": "B",
+   "t": "new",
+   "s": "Hero and introduction",
+   "x": "The question and four summary cards at the top (bots, clock, places, readers), then the introduction.",
+   "f": [
+    "story.py"
+   ]
+  },
+  {
+   "d": 7,
+   "p": "C",
+   "t": "new",
+   "s": "Edits per minute, live",
+   "x": "Last chart of Part 4: live edits per minute, humans vs bots (live_split_figure).",
+   "f": [
+    "story.py"
+   ]
+  },
+  {
+   "d": 7,
+   "p": "C",
+   "t": "fix",
+   "s": "Live parts froze",
+   "x": "When the stream dropped, the live charts stopped for good. live.py now reconnects and the charts show a message instead of an error.",
+   "f": [
+    "live.py",
+    "dashboard.py"
+   ]
+  },
+  {
+   "d": 8,
+   "p": "A",
+   "t": "over",
+   "s": "Test day replaced by 2 Dec",
+   "x": "Replays all of 2 December for 9 languages and reruns prepare.py. The test-day files in data/ are overwritten; data/meta.csv pins day = 2026-12-02.",
+   "f": [
+    "data/*.csv",
+    "data/meta.csv"
+   ],
+   "before": "test day, 24 Nov",
+   "after": "story day, 2 Dec (pinned)"
+  },
+  {
+   "d": 8,
+   "p": "B",
+   "t": "over",
+   "s": "Takeaways computed",
+   "x": "Every number in the text changed with the new day. The hard-coded English sentences are replaced by takeaways computed for whichever language is selected.",
+   "f": [
+    "story.py"
+   ],
+   "before": "fixed English sentences",
+   "after": "takeaways computed per language"
+  },
+  {
+   "d": 8,
+   "p": "B",
+   "t": "over",
+   "s": "Methods move to CONCLUSIONS.md",
+   "x": "Data & methods and limitations made the page too long. Moved to docs/CONCLUSIONS.md with a table of the numbers for every language.",
+   "f": [
+    "docs/CONCLUSIONS.md"
+   ],
+   "before": "methods section on the page",
+   "after": "docs/CONCLUSIONS.md"
+  },
+  {
+   "d": 8,
+   "p": "A",
+   "t": "new",
+   "s": "Day picker",
+   "x": "story.py reads the archive too (load_days, use): a picker under the title offers the story day plus every archived day.",
+   "f": [
+    "story.py"
+   ]
+  },
+  {
+   "d": 8,
+   "p": "C",
+   "t": "new",
+   "s": "Slides draft",
+   "x": "Draft of the presentation, built from the four parts and the takeaways."
+  },
+  {
+   "d": 8,
+   "p": "A",
+   "t": "new",
+   "s": "First nightly run",
+   "x": "Overnight, the scheduled update.py archives 1 and 3 December into data/days/ (2 December is already pinned in data/).",
+   "f": [
+    "data/days/"
+   ]
+  },
+  {
+   "d": 9,
+   "p": "A",
+   "t": "new",
+   "s": "README",
+   "x": "How to run, recreating the data, the rolling window, sources, data processing and limitations. update.py trims coords.csv to keep the repository small.",
+   "f": [
+    "README.md",
+    "update.py"
+   ]
+  },
+  {
+   "d": 9,
+   "p": "B",
+   "t": "fix",
+   "s": "Numbers checked",
+   "x": "Every figure in CONCLUSIONS.md and the page text checked against data/; wording proofread.",
+   "f": [
+    "docs/CONCLUSIONS.md"
+   ]
+  },
+  {
+   "d": 9,
+   "p": "C",
+   "t": "new",
+   "s": "Slides and demo video",
+   "x": "slides.pdf and the 90-second demo video added to docs/.",
+   "f": [
+    "docs/slides.pdf",
+    "docs/demo.mp4"
+   ]
+  },
+  {
+   "d": 9,
+   "p": "All",
+   "t": "mile",
+   "s": "Rehearsal and submission",
+   "x": "Each person presents their own part; team table in the README filled in."
+  }
+ ]
+}
