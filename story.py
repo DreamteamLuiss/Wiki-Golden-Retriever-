@@ -746,7 +746,7 @@ def story_layout():
                 html.Div("Part 4 · Readers", className="chapter-num"),
                 html.H2("Do editors work on what readers read?", className="big-title"),
                 html.P("Readers leave pageviews, editors leave edits. Click any bar to see that article's views "
-                       "over the last week.",
+                       "over the last 30 days.",
                        className="big-lede"),
             ]),
 
@@ -790,7 +790,7 @@ def story_layout():
                 ]),
                 html.Section(className="card", children=[
                     html.H2(id="s-hist-title"),
-                    html.P("Daily views, last 7 days (live from Wikimedia).", className="hint"),
+                    html.P("Daily views, last 30 days (live from Wikimedia).", className="hint"),
                     dcc.Graph(id="s-history", figure=empty_figure("Click a bar above", 380),
                               config={"displayModeBar": False}),
                 ]),
