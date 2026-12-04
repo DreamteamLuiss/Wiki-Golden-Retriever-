@@ -300,7 +300,7 @@ def readers_source(wiki, period):
     h = LIVE.top(wiki, 3600, articles_only=True, hide_bots=True, limit=None)
     human = {p["title"]: p["edits"] for p in h["pages"]}
     pages = {p["title"]: (p["edits"], p["edits"] - human.get(p["title"], 0)) for p in r["pages"]}
-    note = ""
+    note = "" if r["caught_up"] else " The live stream is still loading the past hour, so edit counts are still growing."
     hour, busy, error = hourly_views(wiki.removesuffix("wiki"))
     loading = hour is None and busy
     if hour:
