@@ -243,7 +243,7 @@ def live_split_figure(human, bot, now):
     for name, ys, color in (("Humans", human, HUMAN), ("Bots", bot, BOT)):
         fig.add_scatter(x=xs, y=ys, name=name, mode="lines", line=dict(color=color, width=2),
                         hovertemplate=f"<b>{name}</b>: %{{y:,}} edits<extra></extra>")
-    fig.update_layout(**{**base_layout(300), **legend()}, uirevision="live")
+    fig.update_layout(**{**base_layout(300), **legend()}, hovermode="x unified", uirevision="live")
     fig.update_xaxes(showgrid=False, showline=True, linecolor=GRID, tickformat="%H:%M")
     fig.update_yaxes(showgrid=True, gridcolor=GRID, zeroline=False, rangemode="tozero",
                      title=dict(text="Article edits per minute"))
@@ -802,7 +802,8 @@ def story_layout():
                     html.H2("Right now: edits per minute, last hour"),
                     html.Span(id="s-live-status", className="pill", children=[html.Span(className="dot"), "Connecting…"]),
                 ]),
-                html.P("Live from Wikipedia's edit stream for the selected language, humans vs bots.", className="hint"),
+                html.P("Live from Wikipedia's edit stream for the selected language, humans vs bots. "
+                       "The rightmost minute is still filling up.", className="hint"),
                 dcc.Graph(id="s-live-rate", figure=empty_figure("Loading…", 300), config={"displayModeBar": False}),
             ]),
             dcc.Interval(id="s-live-tick", interval=5000),
