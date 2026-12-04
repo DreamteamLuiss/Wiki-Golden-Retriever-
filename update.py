@@ -126,6 +126,32 @@ def prune(now, keep=KEEP):
             log(f"{folder.name}: outside the {keep}-day window, deleted from the archive")
 
 
+def trim_coords():
+    """Keep the coordinate cache (data/coords.csv) to the articles of the days we keep, so it doesn't grow forever."""
+    cache = HERE / "data" / "coords.csv"
+    if not cache.exists():
+        return
+    keep = set()
+    for folder in [HERE / "data", *DAYS.glob("????-??-??")]:
+        f = open_csv(folder / "page_edits.csv")
+        if f is None:
+            continue
+        with f:
+            keep.update((r["wiki"], r["title"]) for r in csv.DictReader(f))
+    if not keep:
+        return
+    with open(cache, encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+    header, body = rows[0], rows[1:]
+    kept = [r for r in body if (r[0], r[1]) in keep]
+    if len(kept) < len(body):
+        tmp = cache.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8", newline="") as f:
+            csv.writer(f).writerows([header, *kept])
+        tmp.replace(cache)
+        log(f"coordinate cache trimmed to the kept days: {len(body):,} -> {len(kept):,} articles")
+
+
 def adopt_current():
     """Put the day already prepared in data/ into the archive, so it isn't downloaded again."""
     meta = HERE / "data" / "meta.csv"
@@ -231,6 +257,7 @@ def main():
     for day in reversed(todo[-a.max_days:]):  # newest first
         collect(day)
     prune(now, a.keep)
+    trim_coords()
     for folder in DAYS.glob("????-??-??"):  # older days are still plain .csv. Let them rest.
         if complete(folder) and any(f.name != "meta.csv" for f in folder.glob("*.csv")):
             compress(folder)
