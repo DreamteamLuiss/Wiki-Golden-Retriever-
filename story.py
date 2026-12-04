@@ -214,7 +214,7 @@ def map_figure(wiki, who, hours):
 
 
 def clip(title, n=19):
-    t = title
+    t = title.replace("_", " ")
     return t if len(t) <= n else t[: n - 1] + "…"
 
 
