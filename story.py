@@ -230,7 +230,7 @@ def ranked_figure(rows, in_both, value_label, n=34, height=None):
                 hovertemplate=f"<b>%{{hovertext}}</b><br>%{{x:,}} {value_label}<extra></extra>")
     fig.update_layout(**base_layout(height or 28 * len(rows) + 20), bargap=0.35)
     fig.update_layout(margin=dict(l=4, r=40, t=4, b=4))
-    fig.update_xaxes(showgrid=True, gridcolor=GRID, rangemode="tozero")
+    fig.update_xaxes(visible=False, rangemode="tozero")  # every bar gets its own toe tag
     fig.update_yaxes(tickfont=dict(color=TEXT, size=12), automargin=True, ticksuffix="  ")
     return fig
 
