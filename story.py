@@ -334,8 +334,8 @@ def scatter_figure(src, humans_only):
                             text=[p[0] for p in sel],
                             hovertemplate="<b>%{text}</b><br>%{x:,} views · %{y:,} edits<extra></extra>")
     fig.update_layout(**{**base_layout(380), **legend()})
-    fig.update_xaxes(type="log", title=dict(text="Views"), showgrid=True, gridcolor=GRID)
-    fig.update_yaxes(type="log", dtick=1, title=dict(text="Human edits" if humans_only else "Edits"),
+    fig.update_xaxes(type="log", dtick=1, title=dict(text="Views (log scale)"), showgrid=True, gridcolor=GRID)
+    fig.update_yaxes(type="log", dtick=1, title=dict(text=("Human edits" if humans_only else "Edits") + " (log scale)"),
                      showgrid=True, gridcolor=GRID, zeroline=False)
     return fig
 
