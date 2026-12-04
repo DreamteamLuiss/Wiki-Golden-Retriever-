@@ -1,7 +1,7 @@
 # Conclusions: Who is writing Wikipedia?
 
 Data: every article edit made on Wednesday 2 December 2026 (00:00–24:00 UTC) in 9 Wikipedia language
-editions, compared with that day's pageviews. These sections where taken out of the story page to keep it
+editions, compared with that day's pageviews. These sections were taken out of the story page to keep it
 short; use them in the slides and the presentation. All numbers below come from the files in `data/`.
 
 ## Takeaways (English Wikipedia)
@@ -51,7 +51,7 @@ above is what each takeaway says for the other languages.
 ## Limitations
 
 - One day is a snapshot. Weekends, holidays and news events change the picture, and bot runs are scheduled
-  irregulary.
+  irregularly.
 - The bot flag only covers registered bots. Humans using semi-automated tools count as humans, so the bot
   share is a lower bound for automated editing.
 - An article's location is not where its editor is. The map shows what is being edited, not who is editing it.
