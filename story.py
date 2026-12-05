@@ -633,7 +633,7 @@ STORY_CSS = """
 .story p.intro-text { font-size: 19px; line-height: 1.6; color: #2f2e2b; margin: 0 0 28px; }
 .question { margin: 0 0 8px; }
 .story h3.question-label { font-weight: 750; font-size: 28px; letter-spacing: -0.015em; margin: 0 0 8px; color: #0b0b0b; }
-.story .question p { font-size: 17px; line-height: 1.55; font-weight: 400; color: #3d3c38; margin: 0; }
+.story .question p { font-size: 21px; line-height: 1.45; font-weight: 650; letter-spacing: -0.01em; color: #0b0b0b; margin: 0; }
 .footnote { font-size: 13px !important; color: #77766f !important; margin-top: 18px !important; }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 24px; margin-top: 8px; }
@@ -668,7 +668,9 @@ def intro_text():
             "numbers, day and night. We wanted to know how much of the work they really do. Every night, this page "
             f"collects all article edits of the previous day in {len(WIKIS)} Wikipedia languages and compares them "
             "with what people read that same day, so what you see is always a recent picture of who is writing "
-            f"Wikipedia. Shown: {day_text()}, {fmt(sum(D['summary'][w]['edits'] for w in WIKIS))} edits."]
+            "Wikipedia. Additionally, we wanted to find out at what hours people and bots edit, which places in the "
+            "world they write about, and whether editors work on the articles readers actually open. This brings us "
+            "to our ", html.B("research question"), ":"]
 
 
 def footnote_text():
@@ -694,7 +696,6 @@ def story_layout():
                 html.H2("Introduction", className="intro-title"),
                 html.P(className="intro-text", id="s-intro-text", children=intro_text()),
                 html.Div(className="question", children=[
-                    html.H3("Research question", className="question-label"),
                     html.P("Who is writing Wikipedia, people or bots, which places are they writing about, "
                            "and do they work on the articles people actually read?"),
                 ]),
