@@ -82,16 +82,20 @@ def load(folder=DATA):
 
 
 def load_days():
-    """The pinned story day in data/ plus every complete day in data/days/, keyed by ISO date."""
+    """The days in the rolling archive (data/days/), keyed by ISO date; the page opens on the newest.
+
+    Without an archive (a fresh copy before the first nightly run) the day prepared in data/ is used.
+    """
     days = {}
-    pinned = load(DATA)
-    if pinned["meta"].get("day") and pinned["summary"]:
-        days[pinned["meta"]["day"]] = pinned
     for folder in sorted((DATA / "days").glob("????-??-??")):
         has_views = (folder / "top_viewed.csv").exists() or (folder / "top_viewed.csv.gz").exists()
         if folder.name not in days and has_views and (folder / "meta.csv").exists():
             days[folder.name] = load(folder)
-    return days, pinned["meta"].get("day") or (max(days) if days else None)
+    if not days:
+        single = load(DATA)
+        if single["meta"].get("day") and single["summary"]:
+            days[single["meta"]["day"]] = single
+    return days, (max(days) if days else None)
 
 
 DAYS, DEFAULT_DAY = load_days()
@@ -99,7 +103,7 @@ _current = threading.local()
 
 
 class _Day:
-    """`D[...]` is the data of the day the current callback is drawing (see use()), the pinned day by default."""
+    """`D[...]` is the data of the day the current callback is drawing (see use()), the newest day by default."""
     def __getitem__(self, key):
         data = getattr(_current, "data", None) or DAYS.get(DEFAULT_DAY) or {"meta": {}, "summary": {}}
         return data[key]
@@ -469,7 +473,7 @@ def read_card(wiki):
 
 def day_label(day):
     d = date.fromisoformat(day)
-    return f"{d:%a} {d.day} {d:%b}" + (" (story)" if day == DEFAULT_DAY else "")
+    return f"{d:%a} {d.day} {d:%b}"
 
 
 def hero_bots():
@@ -658,28 +662,13 @@ def graph(id_, height=None):
 
 
 def intro_text():
-    """The introduction; reads right for the pinned story day and for each recent day in the picker."""
-    opening = ["When you look something up on Wikipedia, you probably picture a person behind the article, "
-               "someone who cared enough to write it down. Usually that's true. But some of Wikipedia's editors "
-               "aren't people at all: they're ", html.B("bots"), ", small programs that fix links, sort articles "
-               "into categories and update numbers, day and night. We wanted to know how much of the work they "
-               "really do. "]
-    edits = fmt(sum(D["summary"][w]["edits"] for w in WIKIS))
-    story_day = DAYS[DEFAULT_DAY]["meta"].get("day") if DEFAULT_DAY in DAYS else None
-    if D["meta"].get("day") == story_day:
-        text = (f"So we took one day, {day_text()}, recorded every article edit in {len(WIKIS)} languages, "
-                f"{edits} edits in all, and set them next to what people were reading that same day. "
-                "That day is our story.")
-        if len(DAYS) > 1:
-            text += (" But Wikipedia never stops, so the page also keeps the most recent days, collected every "
-                     "night: pick one at the top to see what bots and people are doing on Wikipedia right now.")
-    else:
-        d = date.fromisoformat(story_day) if story_day else None
-        text = (f"You're looking at {day_text()}, one of the recent days the page collects every night: every "
-                f"article edit in {len(WIKIS)} languages, {edits} edits in all, next to what people read that "
-                "day. It shows what bots and people are doing on Wikipedia right now."
-                + (f" The story itself is built on {d:%A} {d.day} {d:%B %Y}." if d else ""))
-    return opening + [text]
+    return ["When you look something up on Wikipedia, you probably picture a person behind the article, someone "
+            "who cared enough to write it down. Usually that’s true. But some of Wikipedia’s editors aren’t people at "
+            "all: they’re ", html.B("bots"), ", small programs that fix links, sort articles into categories and update "
+            "numbers, day and night. We wanted to know how much of the work they really do. Every night, this page "
+            f"collects all article edits of the previous day in {len(WIKIS)} Wikipedia languages and compares them "
+            "with what people read that same day, so what you see is always a recent picture of who is writing "
+            f"Wikipedia. Shown: {day_text()}, {fmt(sum(D['summary'][w]['edits'] for w in WIKIS))} edits."]
 
 
 def footnote_text():

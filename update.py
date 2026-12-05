@@ -1,4 +1,4 @@
-"""Keep a rolling window of the 3 most recent complete days, plus the pinned story day.
+"""Keep a rolling window of the 3 most recent complete days.
 
 Usage:
     python update.py                 # collect missing days of the window, delete older ones
@@ -8,8 +8,8 @@ Usage:
 Each day goes into data/days/YYYY-MM-DD/ with the same CSV files prepare.py
 makes for the story page. The raw edits database of a day is deleted once the
 day is complete, so the archive stays small. Days older than the window are
-deleted, except the pinned day: the one in data/ that the story is built on
-(data/meta.csv), so the page always matches the presentation.
+deleted, so the archive (and the story page, which opens on the newest day)
+always shows the 3 most recent days.
 
 Wikimedia's edit stream keeps about 7 days, so as long as this runs at least
 once a week no day is lost. Pageview rankings are published a few hours after
@@ -34,9 +34,9 @@ HERE = Path(__file__).resolve().parent
 DAYS = HERE / "data" / "days"
 LOG = HERE / "data" / "update.log"
 WIKIS = "enwiki,dewiki,frwiki,eswiki,itwiki,ptwiki,ruwiki,jawiki,zhwiki"
-OLDEST = 6           # days back; the stream forgets after ~7
-KEEP = 3             # keep this many recent days; older ones get buried
-READY_AFTER_H = 8    # hours a dead day needs before its pageviews show up
+OLDEST = 6           # days back; the stream keeps ~7, leave a margin
+KEEP = 3             # rolling window: this many most recent complete days
+READY_AFTER_H = 8    # hours after a UTC day ends before its pageview ranking is reliably published
 
 
 def log(msg):
@@ -58,7 +58,7 @@ def run(*args):
     for line in proc.stdout:
         line = line.rstrip()
         if "% of the period)" in line or re.fullmatch(r"\s*[\d,]+/[\d,]+", line):
-            last_progress = line  # progress lines on screen only; the log stays short
+            last_progress = line  # progress lines: show on screen, keep the log short
             print(line, flush=True)
         else:
             if last_progress:
@@ -107,17 +107,9 @@ def missing_days(now, keep=KEEP):
     return [d for d in window(now, keep) if not complete(DAYS / d.isoformat())]
 
 
-def pinned_day():
-    meta = HERE / "data" / "meta.csv"
-    if not meta.exists():
-        return None
-    with open(meta, encoding="utf-8") as f:
-        return {r["key"]: r["value"] for r in csv.DictReader(f)}.get("day")
-
-
 def prune(now, keep=KEEP):
-    """Delete archived days outside the rolling window, never the pinned story day."""
-    wanted = {d.isoformat() for d in window(now, keep)} | {pinned_day()}
+    """Delete archived days outside the rolling window."""
+    wanted = {d.isoformat() for d in window(now, keep)}
     if not DAYS.exists():
         return
     for folder in sorted(DAYS.iterdir()):
@@ -132,7 +124,7 @@ def trim_coords():
     if not cache.exists():
         return
     keep = set()
-    for folder in [HERE / "data", *DAYS.glob("????-??-??")]:
+    for folder in DAYS.glob("????-??-??"):
         f = open_csv(folder / "page_edits.csv")
         if f is None:
             continue
@@ -152,14 +144,14 @@ def trim_coords():
         log(f"coordinate cache trimmed to the kept days: {len(body):,} -> {len(kept):,} articles")
 
 
-def adopt_current():
-    """Put the day already prepared in data/ into the archive, so it isn't downloaded again."""
+def adopt_current(wanted):
+    """Put the day already prepared in data/ into the archive if it is in the window, so it isn't downloaded again."""
     meta = HERE / "data" / "meta.csv"
     if not meta.exists():
         return
     with open(meta, encoding="utf-8") as f:
         day = {r["key"]: r["value"] for r in csv.DictReader(f)}.get("day")
-    folder = DAYS / day if day else None
+    folder = DAYS / day if day in wanted else None
     if folder and not complete(folder) and complete(HERE / "data"):
         folder.mkdir(parents=True, exist_ok=True)
         for name in ("meta.csv", "wiki_summary.csv", "hourly.csv", "page_edits.csv", "geo_pages.csv",
@@ -174,7 +166,8 @@ def collect(day):
     folder = DAYS / day.isoformat()
     db = folder / "edits.db"
     log(f"=== {day} ===")
-    # Always start fresh: a half-dead database resumes in the wrong place and loses edits.
+    # Always download the day from scratch: a leftover database from an interrupted run can point the
+    # stream at the wrong place (the two datacenters resume at different times), which loses edits.
     folder.mkdir(parents=True, exist_ok=True)
     for f in folder.glob("edits.db*"):
         f.unlink()
@@ -209,19 +202,18 @@ def publish():
     if branch != "main":
         log(f"not publishing: the project is on branch '{branch or '?'}', not main")
         return
-    pinned = pinned_day()
-    paths = ["--", "data/days"] + ([f":(exclude)data/days/{pinned}"] if pinned else [])
+    paths = ["--", "data/days"]
     git("add", "-A", *paths)
     if git("diff", "--cached", "--quiet", "--", "data/days").returncode == 0:
         log("archive unchanged, nothing to publish")
         return
-    days = ", ".join(sorted(p.name for p in DAYS.glob("????-??-??") if p.name != pinned))
+    days = ", ".join(sorted(p.name for p in DAYS.glob("????-??-??")))
     r = git("commit", "-m", f"Daily archive: {days}", "--", "data/days")
     if r.returncode != 0:
         log("couldn't commit the archive: " + (r.stderr or r.stdout).strip()[:300])
         return
     r = git("push", "origin", "main")
-    if r.returncode != 0:  # someone pushed first: rebase and try once more
+    if r.returncode != 0:  # someone else pushed in the meantime: rebase on top and try once more
         git("pull", "--rebase", "--autostash", "origin", "main")
         r = git("push", "origin", "main")
     if r.returncode == 0:
@@ -234,31 +226,20 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--keep", type=int, default=KEEP, help="size of the rolling window in days (default 3)")
     p.add_argument("--max-days", type=int, default=OLDEST, help="collect at most this many days in one run")
-    p.add_argument("--use", help="also copy this archived day (YYYY-MM-DD) to data/, so the story shows it")
     p.add_argument("--no-push", action="store_true", help="don't commit and push the archive to GitHub")
     a = p.parse_args()
 
-    if a.use:
-        src = DAYS / a.use
-        if not complete(src):
-            sys.exit(f"{a.use} is not in the archive (yet).")
-        for f in src.glob("*.csv*"):
-            name = f.name.removesuffix(".gz")
-            with (gzip.open(f) if f.suffix == ".gz" else open(f, "rb")) as a_, open(HERE / "data" / name, "wb") as b_:
-                shutil.copyfileobj(a_, b_)
-        log(f"the story page now shows {a.use}; restart story.py")
-        return
 
     now = datetime.now(timezone.utc)
-    adopt_current()
+    adopt_current({d.isoformat() for d in window(now, a.keep)})
     todo = missing_days(now, a.keep)
-    log(f"rolling window: {', '.join(str(d) for d in window(now, a.keep))} (+ pinned {pinned_day()})")
+    log(f"rolling window: {', '.join(str(d) for d in window(now, a.keep))}")
     log(f"days to collect: {', '.join(map(str, todo)) or 'none, the archive is up to date'}")
     for day in reversed(todo[-a.max_days:]):  # newest first
         collect(day)
     prune(now, a.keep)
     trim_coords()
-    for folder in DAYS.glob("????-??-??"):  # older days are still plain .csv. Let them rest.
+    for folder in DAYS.glob("????-??-??"):  # days collected by an older version are still plain .csv
         if complete(folder) and any(f.name != "meta.csv" for f in folder.glob("*.csv")):
             compress(folder)
     if not a.no_push:
