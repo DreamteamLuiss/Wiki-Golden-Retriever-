@@ -703,6 +703,10 @@ def story_layout():
             html.Section(className="chapter", id="part1", children=[
                 html.Div("Part 1 · Bots", className="chapter-num"),
                 html.H2("How much of Wikipedia do bots write?", className="chapter-title"),
+                html.P(["Bots are registered accounts that a language's community has approved to do the same small "
+                        "job over and over: fixing broken links, adding categories, updating population figures. "
+                        "Each bar shows how many of a language's article edits that day came from ",
+                        html.B("bots"), " and how many from ", html.B("people"), "."]),
                 card("Share of article edits made by bots", "Click a bar to switch the page to that language.",
                      graph("s-share")),
                 html.Div(className="callout", children=[html.P(id="s-share-text")]),
