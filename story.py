@@ -499,7 +499,6 @@ def hero():
         html.A(href="#part1", className="h-card h-a", id="h-bots", children=card),
         html.Div(className="h-center", children=[
             html.H1(["Who is writing", html.Br(), "Wikipedia?"], className="h-title"),
-            html.P("People or programs? About which places, and on what readers actually read?", className="h-lede"),
             html.Div(className="h-pickers", children=[
                 html.Div(className="h-lang", children=[
                     html.Label("Choose a language", htmlFor="s-wiki", className="h-lang-label"),
@@ -555,8 +554,7 @@ html { scroll-behavior: smooth; }
 .h-center { grid-area: center; display: flex; flex-direction: column; justify-content: center; align-items: center;
             text-align: center; padding: 24px 8px; }
 .h-date { font-size: 13px; color: #77766f; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
-.h-title { font-size: clamp(40px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 16px; font-weight: 700; }
-.h-lede { font-size: 18px; color: #3d3c38; max-width: 380px; line-height: 1.45; margin: 0 0 24px; }
+.h-title { font-size: clamp(40px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 28px; font-weight: 700; }
 .h-pickers { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 0 0 10px; }
 .h-lang { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .h-day-select { width: 260px; font-size: 20px; font-weight: 600; text-align: left; }
