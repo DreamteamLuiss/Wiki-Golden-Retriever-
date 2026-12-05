@@ -613,10 +613,9 @@ STORY_CSS = """
 .slider-wrap { flex: 1 1 260px; min-width: 240px; }
 .callout { border-left: 3px solid #f47230; background: #fcfcfb; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0 18px; }
 .callout p { margin: 0; font-size: 15px; }
-.takeaways { display: grid; gap: 12px; margin: 14px 0; }
-.takeaway { background: #fcfcfb; border: 1px solid #e2e1dc; border-radius: 10px; padding: 14px 16px; }
-.takeaway b { display: block; font-size: 16px; margin-bottom: 4px; }
-.takeaway span { font-size: 15px; color: #2f2e2b; line-height: 1.55; }
+.takeaways { margin: 14px 0 28px; }
+.story p.takeaway { font-size: 19px; line-height: 1.6; color: #2f2e2b; margin: 0 0 20px; }
+.story p.takeaway b { color: #0b0b0b; }
 .methods li { font-size: 14px; line-height: 1.55; color: #2f2e2b; margin-bottom: 6px; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .big-part { margin-top: 64px; padding-top: 8px; }
@@ -740,7 +739,6 @@ def story_layout():
                      ]),
                      graph("s-map"),
                      html.P(id="s-map-count", className="hint")),
-                html.Div(className="callout", children=[html.P(id="s-map-text")]),
             ]),
         ]),
 
@@ -861,9 +859,7 @@ if WIKIS:
             f" ({fmt(s['bot_edits'])} of {fmt(s['edits'])}), even though they were only {s['bots']:,} accounts "
             f"against {s['human_editors']:,} human editors. ",
             f"Across languages the share ranges from {bot_share(lo):.0f}% ({lang_name(lo)}) to "
-            f"{bot_share(hi):.0f}% ({lang_name(hi)}). ",
-            f"Bots also created {pct(s['bot_new_pages'], s['new_pages']):.0f}% of the {s['new_pages']:,} new articles."
-            if s["new_pages"] else "",
+            f"{bot_share(hi):.0f}% ({lang_name(hi)}).",
         ]
 
         return note, share_figure(wiki), share_text, hourly_figure(wiki)
@@ -886,25 +882,14 @@ if WIKIS:
         return read_card(wiki)
 
     @app.callback(
-        Output("s-map", "figure"), Output("s-map-count", "children"), Output("s-map-text", "children"),
+        Output("s-map", "figure"), Output("s-map-count", "children"),
         Input("s-wiki", "value"), Input("s-who", "value"), Input("s-hours", "value"), Input("s-day", "value"),
     )
     def chapter2(wiki, who, hours, day):
         use(day)
         fig, n = map_figure(wiki, who, hours or [0, 23])
-        geo_h, geo_b = geo_share(wiki)
-        located = len(D["geo"][wiki])
         count = f"{n:,} articles shown, {hours[0]:02d}:00–{hours[1]:02d}:59 UTC." if n else ""
-        text = [html.B(f"{geo_b:.0f}% of bot edits but {geo_h:.0f}% of human edits"),
-                f" in {lang_name(wiki)} landed on an article with a location ({located:,} such articles were "
-                "edited that day). ",
-                "Bots spend a larger share of their work on places: many bot tasks update standard facts such as "
-                "population figures or map data across thousands of similar town articles."
-                if geo_b > geo_h * 1.2 else
-                "Bots and humans spend a similar share of their work on places."
-                if geo_b > geo_h * 0.8 else
-                "Humans spend a larger share of their work on places than bots do."]
-        return fig, count, text
+        return fig, count
 
     @app.callback(
         Output("s-viewed", "figure"), Output("s-edited", "figure"),
@@ -1071,7 +1056,8 @@ if WIKIS:
         items.append((title,
                       f"In {name}, {geo_b:.0f}% of bot edits and {geo_h:.0f}% of human edits were on articles with "
                       "coordinates. The map shows which places Wikipedia was working on, not where editors live."))
-        return [html.Div(className="takeaway", children=[html.B(t), html.Span(body)]) for t, body in items]
+        return [html.P(className="takeaway", children=[html.B(f"{i}. {t}"), html.Br(), body])
+                for i, (t, body) in enumerate(items, 1)]
 
 
 
