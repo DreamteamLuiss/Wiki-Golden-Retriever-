@@ -52,6 +52,11 @@ python story.py                 # then open http://127.0.0.1:8050
 The prepared data is in `data/`, so the page works straight away. The map's background tiles, the
 live chart in Part 4 and the 30-day page views need an internet connection.
 
+**Data:** the repository is updated automatically every night with the three most recent days (see
+[A rolling 3-day window](#a-rolling-3-day-window-updated-automatically)). Download or `git pull` the `main` branch
+to get the newest data; there is no need to run `update.py` or `ingest.py` to view the page. The live parts of
+Part 4 always show the current hour.
+
 ## Recreating the data
 
 ```bash
@@ -82,22 +87,22 @@ python prepare.py
 database is deleted afterwards), collects any of them that are missing, and deletes older days. The story page
 opens on the **newest** day and has a **day picker** under the title with the 3 days, each shown separately.
 
-Archived days are stored compressed (`.csv.gz`, about 2 MB per day) and **pushed to GitHub automatically** at the
-end of each run (commit "Daily archive: ..."), so teammates only need `git pull` to see new days. Only the
-computer that runs the scheduled task collects data. Use `--no-push` to skip the upload.
-Run it daily, by hand or with Windows Task Scheduler (PowerShell, in the project folder):
+Archived days are stored compressed (`.csv.gz`, about 2 MB per day).
 
-```powershell
-$action   = New-ScheduledTaskAction -Execute "$PWD\.venv\Scripts\python.exe" -Argument "update.py" -WorkingDirectory "$PWD"
-$trigger  = New-ScheduledTaskTrigger -Daily -At 00:00
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -WakeToRun -ExecutionTimeLimit (New-TimeSpan -Hours 8)
-Register-ScheduledTask -TaskName "Wikipedia daily update" -Action $action -Trigger $trigger -Settings $settings
+**Every night on GitHub.** The workflow [`.github/workflows/nightly-data.yml`](.github/workflows/nightly-data.yml)
+runs `update.py` on GitHub's servers at 09:30 UTC, when the previous day's pageviews have been published, and pushes
+the new days to `main` (commit "Daily archive: ..."). No one's computer has to be on, and anyone who downloads or
+pulls `main` gets the newest days. To run it by hand: the repository's **Actions** tab, *Nightly data update*,
+**Run workflow**. Each run's log is kept as an artifact (`update-log`).
+
+**By hand, on your own computer** (for testing; don't schedule it as well, or two copies push the same days):
+
+```bash
+python update.py --no-push    # collect the missing days into data/days/ without uploading them
 ```
 
-It runs at midnight local time (Rome/Berlin). Wikimedia counts days in UTC, so each run archives the most recent
-complete UTC day (at 00:00 on 5 December that is 3 December). `-WakeToRun` wakes the PC from sleep;
-`-StartWhenAvailable` makes a missed run (PC off) happen at the next start-up. Output is logged to
-`data/update.log`. `--keep 5` changes the window size.
+Without `--no-push`, `update.py` commits and pushes the archive itself. Output is logged to `data/update.log`;
+`--keep 5` changes the window size.
 
 ## Sources
 
