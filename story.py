@@ -616,6 +616,8 @@ STORY_CSS = """
 .takeaways { margin: 14px 0 28px; }
 .story p.takeaway { font-size: 19px; line-height: 1.6; color: #2f2e2b; margin: 0 0 20px; }
 .story p.takeaway b { color: #0b0b0b; }
+.story p.takeaway.answer { font-size: 23px; line-height: 1.5; color: #0b0b0b; margin: 36px 0 28px; }
+.story p.takeaway.answer b { display: inline-block; font-size: 28px; letter-spacing: -0.015em; color: #3366cc; margin-bottom: 6px; }
 .methods li { font-size: 14px; line-height: 1.55; color: #2f2e2b; margin-bottom: 6px; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .big-part { margin-top: 64px; padding-top: 8px; }
@@ -632,7 +634,7 @@ STORY_CSS = """
 .story p.intro-text { font-size: 19px; line-height: 1.6; color: #2f2e2b; margin: 0 0 28px; }
 .question { margin: 0 0 8px; }
 .story h3.question-label { font-weight: 750; font-size: 28px; letter-spacing: -0.015em; margin: 0 0 8px; color: #0b0b0b; }
-.story .question p { font-size: 21px; line-height: 1.45; font-weight: 650; letter-spacing: -0.01em; color: #0b0b0b; margin: 0; }
+.story .question p { font-size: 21px; line-height: 1.45; font-weight: 650; letter-spacing: -0.01em; color: #3366cc; margin: 0; }
 .footnote { font-size: 13px !important; color: #77766f !important; margin-top: 18px !important; }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 24px; margin-top: 8px; }
