@@ -1,0 +1,57 @@
+# Every night, GitHub's own servers collect the newest complete day of Wikipedia edits
+# (update.py: ingest.py + prepare.py), keep the 3 most recent days in data/days/ and push them.
+# Nobody's computer has to be on. Anyone who downloads or pulls `main` gets the newest days.
+name: Nightly data update
+
+on:
+  schedule:
+    - cron: "30 9 * * *"   # 09:30 UTC (10:30 Berlin): yesterday's pageviews are published by about 08:00 UTC
+  workflow_dispatch:        # "Run workflow" button on the Actions tab, to run it by hand
+
+permissions:
+  contents: write           # allowed to push the new days to this repository
+
+concurrency:
+  group: nightly-data       # never two runs at once
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330    # a day takes roughly 20-60 minutes; several missing days take longer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Collect the missing days
+        run: python update.py --no-push
+
+      - name: Commit and push the new days
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/days data/coords.csv
+          if git diff --cached --quiet; then
+            echo "No new days, nothing to push."
+            exit 0
+          fi
+          git commit -m "Daily archive: $(ls data/days | paste -sd, - | sed 's/,/, /g')"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-log
+          path: data/update.log
+          if-no-files-found: ignore

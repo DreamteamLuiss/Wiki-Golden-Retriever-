@@ -82,16 +82,20 @@ def load(folder=DATA):
 
 
 def load_days():
-    """The pinned story day in data/ plus every complete day in data/days/, keyed by ISO date."""
+    """The days in the rolling archive (data/days/), keyed by ISO date; the page opens on the newest.
+
+    Without an archive (a fresh copy before the first nightly run) the day prepared in data/ is used.
+    """
     days = {}
-    pinned = load(DATA)
-    if pinned["meta"].get("day") and pinned["summary"]:
-        days[pinned["meta"]["day"]] = pinned
     for folder in sorted((DATA / "days").glob("????-??-??")):
         has_views = (folder / "top_viewed.csv").exists() or (folder / "top_viewed.csv.gz").exists()
         if folder.name not in days and has_views and (folder / "meta.csv").exists():
             days[folder.name] = load(folder)
-    return days, pinned["meta"].get("day") or (max(days) if days else None)
+    if not days:
+        single = load(DATA)
+        if single["meta"].get("day") and single["summary"]:
+            days[single["meta"]["day"]] = single
+    return days, (max(days) if days else None)
 
 
 DAYS, DEFAULT_DAY = load_days()
@@ -99,7 +103,7 @@ _current = threading.local()
 
 
 class _Day:
-    """`D[...]` is the data of the day the current callback is drawing (see use()), the pinned day by default."""
+    """`D[...]` is the data of the day the current callback is drawing (see use()), the newest day by default."""
     def __getitem__(self, key):
         data = getattr(_current, "data", None) or DAYS.get(DEFAULT_DAY) or {"meta": {}, "summary": {}}
         return data[key]
@@ -469,7 +473,7 @@ def read_card(wiki):
 
 def day_label(day):
     d = date.fromisoformat(day)
-    return f"{d:%a} {d.day} {d:%b}" + (" (story)" if day == DEFAULT_DAY else "")
+    return f"{d:%a} {d.day} {d:%b}"
 
 
 def hero_bots():
@@ -499,7 +503,6 @@ def hero():
         html.A(href="#part1", className="h-card h-a", id="h-bots", children=card),
         html.Div(className="h-center", children=[
             html.H1(["Who is writing", html.Br(), "Wikipedia?"], className="h-title"),
-            html.P("People or programs? About which places, and on what readers actually read?", className="h-lede"),
             html.Div(className="h-pickers", children=[
                 html.Div(className="h-lang", children=[
                     html.Label("Choose a language", htmlFor="s-wiki", className="h-lang-label"),
@@ -555,8 +558,7 @@ html { scroll-behavior: smooth; }
 .h-center { grid-area: center; display: flex; flex-direction: column; justify-content: center; align-items: center;
             text-align: center; padding: 24px 8px; }
 .h-date { font-size: 13px; color: #77766f; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
-.h-title { font-size: clamp(40px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 16px; font-weight: 700; }
-.h-lede { font-size: 18px; color: #3d3c38; max-width: 380px; line-height: 1.45; margin: 0 0 24px; }
+.h-title { font-size: clamp(40px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 28px; font-weight: 700; }
 .h-pickers { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 0 0 10px; }
 .h-lang { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .h-day-select { width: 260px; font-size: 20px; font-weight: 600; text-align: left; }
@@ -611,10 +613,11 @@ STORY_CSS = """
 .slider-wrap { flex: 1 1 260px; min-width: 240px; }
 .callout { border-left: 3px solid #f47230; background: #fcfcfb; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0 18px; }
 .callout p { margin: 0; font-size: 15px; }
-.takeaways { display: grid; gap: 12px; margin: 14px 0; }
-.takeaway { background: #fcfcfb; border: 1px solid #e2e1dc; border-radius: 10px; padding: 14px 16px; }
-.takeaway b { display: block; font-size: 16px; margin-bottom: 4px; }
-.takeaway span { font-size: 15px; color: #2f2e2b; line-height: 1.55; }
+.takeaways { margin: 14px 0 28px; }
+.story p.takeaway { font-size: 19px; line-height: 1.6; color: #2f2e2b; margin: 0 0 20px; }
+.story p.takeaway b { color: #0b0b0b; }
+.story p.takeaway.answer { font-size: 23px; line-height: 1.5; color: #0b0b0b; margin: 36px 0 28px; }
+.story p.takeaway.answer b { display: inline-block; font-size: 28px; letter-spacing: -0.015em; color: #3366cc; margin-bottom: 6px; }
 .methods li { font-size: 14px; line-height: 1.55; color: #2f2e2b; margin-bottom: 6px; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .big-part { margin-top: 64px; padding-top: 8px; }
@@ -631,7 +634,7 @@ STORY_CSS = """
 .story p.intro-text { font-size: 19px; line-height: 1.6; color: #2f2e2b; margin: 0 0 28px; }
 .question { margin: 0 0 8px; }
 .story h3.question-label { font-weight: 750; font-size: 28px; letter-spacing: -0.015em; margin: 0 0 8px; color: #0b0b0b; }
-.story .question p { font-size: 17px; line-height: 1.55; font-weight: 400; color: #3d3c38; margin: 0; }
+.story .question p { font-size: 21px; line-height: 1.45; font-weight: 650; letter-spacing: -0.01em; color: #3366cc; margin: 0; }
 .footnote { font-size: 13px !important; color: #77766f !important; margin-top: 18px !important; }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 24px; margin-top: 8px; }
@@ -660,12 +663,15 @@ def graph(id_, height=None):
 
 
 def intro_text():
-    return ["Wikipedia is written by volunteers, but not only by people: registered ", html.B("bots"),
-            " fix links, add categories and update figures, often around the clock. To see how much of the work "
-            f"they do, we recorded every article edit made on {day_text()} in {len(WIKIS)} language editions "
-            f"({fmt(sum(D['summary'][w]['edits'] for w in WIKIS))} edits) and compared them with what readers "
-            "looked at the same day." + (f" Use the day picker at the top to compare it with {len(DAYS) - 1} other "
-                                         f"recent day{'s' if len(DAYS) > 2 else ''}." if len(DAYS) > 1 else "")]
+    return ["When you look something up on Wikipedia, you probably picture a person behind the article, someone "
+            "who cared enough to write it down. Usually that’s true. But some of Wikipedia’s editors aren’t people at "
+            "all: they’re ", html.B("bots"), ", small programs that fix links, sort articles into categories and update "
+            "numbers, day and night. We wanted to know how much of the work they really do. Every night, this page "
+            f"collects all article edits of the previous day in {len(WIKIS)} Wikipedia languages and compares them "
+            "with what people read that same day, so what you see is always a recent picture of who is writing "
+            "Wikipedia. Additionally, we wanted to find out at what hours people and bots edit, which places in the "
+            "world they write about, and whether editors work on the articles readers actually open. This brings us "
+            "to our ", html.B("research question"), ":"]
 
 
 def footnote_text():
@@ -691,7 +697,6 @@ def story_layout():
                 html.H2("Introduction", className="intro-title"),
                 html.P(className="intro-text", id="s-intro-text", children=intro_text()),
                 html.Div(className="question", children=[
-                    html.H3("Research question", className="question-label"),
                     html.P("Who is writing Wikipedia, people or bots, which places are they writing about, "
                            "and do they work on the articles people actually read?"),
                 ]),
@@ -700,6 +705,10 @@ def story_layout():
             html.Section(className="chapter", id="part1", children=[
                 html.Div("Part 1 · Bots", className="chapter-num"),
                 html.H2("How much of Wikipedia do bots write?", className="chapter-title"),
+                html.P(["Bots are registered accounts that a language's community has approved to do the same small "
+                        "job over and over: fixing broken links, adding categories, updating population figures. "
+                        "Each bar shows how many of a language's article edits that day came from ",
+                        html.B("bots"), " and how many from ", html.B("people"), "."]),
                 card("Share of article edits made by bots", "Click a bar to switch the page to that language.",
                      graph("s-share")),
                 html.Div(className="callout", children=[html.P(id="s-share-text")]),
@@ -736,7 +745,6 @@ def story_layout():
                      ]),
                      graph("s-map"),
                      html.P(id="s-map-count", className="hint")),
-                html.Div(className="callout", children=[html.P(id="s-map-text")]),
             ]),
         ]),
 
@@ -745,8 +753,10 @@ def story_layout():
             html.Div(className="big-head", children=[
                 html.Div("Part 4 · Readers", className="chapter-num"),
                 html.H2("Do editors work on what readers read?", className="big-title"),
-                html.P("Readers leave pageviews, editors leave edits. Click any bar to see that article's views "
-                       "over the last 30 days.",
+                html.P(["Readers leave pageviews, editors leave edits. Here we set the two side by side: for the "
+                        "recorded day or, with ", html.B("Last hour (live)"), ", the edits of the past hour next to the "
+                        "latest hour of pageviews Wikimedia has published. Click a bar in the two top-10 lists to see that article's daily views over the last 30 days in the chart at the bottom "
+                        "right, and whether its moment was a one-day spike or lasted."],
                        className="big-lede"),
             ]),
 
@@ -857,9 +867,7 @@ if WIKIS:
             f" ({fmt(s['bot_edits'])} of {fmt(s['edits'])}), even though they were only {s['bots']:,} accounts "
             f"against {s['human_editors']:,} human editors. ",
             f"Across languages the share ranges from {bot_share(lo):.0f}% ({lang_name(lo)}) to "
-            f"{bot_share(hi):.0f}% ({lang_name(hi)}). ",
-            f"Bots also created {pct(s['bot_new_pages'], s['new_pages']):.0f}% of the {s['new_pages']:,} new articles."
-            if s["new_pages"] else "",
+            f"{bot_share(hi):.0f}% ({lang_name(hi)}).",
         ]
 
         return note, share_figure(wiki), share_text, hourly_figure(wiki)
@@ -882,25 +890,14 @@ if WIKIS:
         return read_card(wiki)
 
     @app.callback(
-        Output("s-map", "figure"), Output("s-map-count", "children"), Output("s-map-text", "children"),
+        Output("s-map", "figure"), Output("s-map-count", "children"),
         Input("s-wiki", "value"), Input("s-who", "value"), Input("s-hours", "value"), Input("s-day", "value"),
     )
     def chapter2(wiki, who, hours, day):
         use(day)
         fig, n = map_figure(wiki, who, hours or [0, 23])
-        geo_h, geo_b = geo_share(wiki)
-        located = len(D["geo"][wiki])
         count = f"{n:,} articles shown, {hours[0]:02d}:00–{hours[1]:02d}:59 UTC." if n else ""
-        text = [html.B(f"{geo_b:.0f}% of bot edits but {geo_h:.0f}% of human edits"),
-                f" in {lang_name(wiki)} landed on an article with a location ({located:,} such articles were "
-                "edited that day). ",
-                "Bots spend a larger share of their work on places: many bot tasks update standard facts such as "
-                "population figures or map data across thousands of similar town articles."
-                if geo_b > geo_h * 1.2 else
-                "Bots and humans spend a similar share of their work on places."
-                if geo_b > geo_h * 0.8 else
-                "Humans spend a larger share of their work on places than bots do."]
-        return fig, count, text
+        return fig, count
 
     @app.callback(
         Output("s-viewed", "figure"), Output("s-edited", "figure"),
@@ -1024,13 +1021,21 @@ if WIKIS:
         sh, sb = swing(human), swing(bot)
         swings = {w: swing(D["hourly"][w][0]) for w in WIKIS if swing(D["hourly"][w][0])}
         flat, peaked = min(swings, key=swings.get), max(swings, key=swings.get)
+        s_ = D["summary"][wiki]
+        per_bot = s_["bot_edits"] / s_["bots"] if s_["bots"] else None
+        per_human = (s_["edits"] - s_["bot_edits"]) / s_["human_editors"] if s_["human_editors"] else None
+        ph = peak_hour(bot)
+        at_peak = (f" At {ph:02d}:00 UTC, bots made {pct(bot[ph], bot[ph] + human[ph]):.0f}% of all {name} "
+                   "edits." if ph is not None and bot[ph] + human[ph] else "")
         items = [(
             "A few bots do a large share of the work.",
             f"Across all {len(WIKIS)} languages, bots made {pct(bots_all, total):.0f}% of article edits. In "
             f"{name} it was {share:.0f}%, by just {D['summary'][wiki]['bots']:,} bot accounts against "
             f"{D['summary'][wiki]['human_editors']:,} people. Between languages the share ranges from "
             f"{bot_share(ranked[0]):.0f}% ({lang_name(ranked[0])}) to {bot_share(ranked[-1]):.0f}% "
-            f"({lang_name(ranked[-1])}), so each community decides how much it automates.")]
+            f"({lang_name(ranked[-1])}), so how much is automated differs a lot between languages."
+            + (f" On average, one {name} bot made {per_bot:,.0f} edits that day, one person {per_human:.0f}."
+               if per_bot and per_human else ""))]
 
         rhythm = (f"Human editing follows the time zones where a language is spoken: {lang_name(flat)}, edited "
                   f"from around the world, varies only {swings[flat]:.1f}× between its busiest and quietest hour, "
@@ -1038,17 +1043,19 @@ if WIKIS:
         if sh and sb and sb > sh * 1.5:
             items.append(("People follow the sun, bots follow their schedule.", rhythm +
                           f"In {name}, bot activity swings {sb:.0f}× and peaks at {peak_hour(bot):02d}:00 UTC, "
-                          "when their jobs run, not when people are awake."))
+                          "when they are scheduled, not when people are awake." + at_peak))
         elif sh and sb and sb < sh / 1.5:
             items.append(("People follow the sun, bots work around the clock.", rhythm +
                           f"In {name}, bots are steadier than people ({sb:.1f}× against {sh:.1f}×): "
-                          "they keep editing through the night."))
+                          "they keep editing through the night." + at_peak))
         else:
             items.append(("People follow the sun.", rhythm +
                           (f"In {name}, bots have about the same daily swing as people ({sb:.1f}×)." if sb
-                           else f"In {name}, bots worked in bursts, with some hours empty.")))
+                           else f"In {name}, bots worked in bursts, with some hours empty.") + at_peak))
 
         top = D["top_viewed"][wiki][0][0] if D["top_viewed"][wiki] else None
+        on_top = pct(sum(edits_of(wiki, t, False) for t, _ in D["top_viewed"][wiki][:OVERLAP_N]),
+                     D["summary"][wiki]["edits"])
         same = "the same" if len(both_h) == len(both_all) else str(len(both_h))
         items.append((
             "Editing and reading are different worlds, except on the big story of the day." if top and
@@ -1056,18 +1063,38 @@ if WIKIS:
             else "Editing and reading are different worlds.",
             f"Only {len(both_all)} of the {OVERLAP_N} most read {name} articles were among the {OVERLAP_N} most "
             f"edited ({same} when bots are left out), and {unedited} were not edited at all. "
-            + meeting_point(wiki)))
+            + meeting_point(wiki)
+            + (f" Altogether, the {OVERLAP_N} most read articles got only {on_top:.0f}% of all {name} edits."
+               if D["summary"][wiki]["edits"] else "")))
 
-        if geo_b > geo_h * 1.3:
-            title = "Bots do a lot of their work on places."
+        if geo_b > geo_h * 2:
+            title = "Bots do much more of their work on places than people."
+        elif geo_b > geo_h * 1.3:
+            title = "Places take a little more of bots' work than people's."
+        elif geo_h > geo_b * 2:
+            title = "People do much more of their work on places than bots."
         elif geo_h > geo_b * 1.3:
-            title = "People, more than bots, work on places."
+            title = "Places take a little more of people's work than bots'."
         else:
             title = "Bots and people spend a similar share of their work on places."
         items.append((title,
                       f"In {name}, {geo_b:.0f}% of bot edits and {geo_h:.0f}% of human edits were on articles with "
-                      "coordinates. The map shows which places Wikipedia was working on, not where editors live."))
-        return [html.Div(className="takeaway", children=[html.B(t), html.Span(body)]) for t, body in items]
+                      f"coordinates: {len(D['geo'][wiki]):,} different places, from towns to rivers, changed in a "
+                      "single day."))
+        paras = [html.P(className="takeaway", children=[html.B(f"{i}. {t}"), html.Br(), body])
+                 for i, (t, body) in enumerate(items, 1)]
+
+        # the answer to the research question
+        answer = ("Mostly people. Many volunteers write most of Wikipedia, but a small group of bots does a "
+                  "surprisingly large share of the work. Both of them write about places all over the world, yet "
+                  "mostly away from what readers read: the articles people open most are rarely the ones being "
+                  "edited." if share < 50 else
+                  "Mostly bots. A small group of programs does most of the work, while people write the rest. Both "
+                  "of them write about places all over the world, yet mostly away from what readers read: the "
+                  "articles people open most are rarely the ones being edited.")
+        paras.append(html.P(className="takeaway answer", children=[
+            html.B("Most importantly, who is writing Wikipedia?"), html.Br(), answer]))
+        return paras
 
 
 
