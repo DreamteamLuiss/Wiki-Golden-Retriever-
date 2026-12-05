@@ -751,8 +751,10 @@ def story_layout():
             html.Div(className="big-head", children=[
                 html.Div("Part 4 · Readers", className="chapter-num"),
                 html.H2("Do editors work on what readers read?", className="big-title"),
-                html.P("Readers leave pageviews, editors leave edits. Click any bar to see that article's views "
-                       "over the last 30 days.",
+                html.P(["Readers leave pageviews, editors leave edits. Here we set the two side by side: for the "
+                        "recorded day or, with ", html.B("Last hour (live)"), ", the edits of the past hour next to the "
+                        "latest hour of pageviews Wikimedia has published. Click a bar in the two top-10 lists to see that article's daily views over the last 30 days in the chart at the bottom "
+                        "right, and whether its moment was a one-day spike or lasted."],
                        className="big-lede"),
             ]),
 
