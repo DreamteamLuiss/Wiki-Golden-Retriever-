@@ -517,6 +517,7 @@ def hero():
                 ]),
             ]),
             html.Div(id="s-wiki-note", className="h-lang-note"),
+            html.Div(f"Across all {len(WIKIS)} languages", className="h-stats-label"),
             html.Div(className="h-stats", id="h-stats", children=stats),
             html.A("Scroll to explore ↓", href="#story", className="h-cta"),
         ]),
@@ -564,7 +565,8 @@ html { scroll-behavior: smooth; }
 .h-day-select { width: 260px; font-size: 20px; font-weight: 600; text-align: left; }
 .h-lang-label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #77766f; }
 .h-lang-select { width: 260px; font-size: 20px; font-weight: 600; text-align: left; }
-.h-lang-note { font-size: 14px; color: #52514e; margin-bottom: 26px; }
+.h-lang-note { font-size: 14px; color: #52514e; margin-bottom: 22px; }
+.h-stats-label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #77766f; margin-bottom: 8px; }
 .sub-chapter { margin-top: 36px; font-size: 22px; }
 .h-stats { display: flex; gap: 28px; margin-bottom: 30px; }
 .h-stats div { display: flex; flex-direction: column; }
@@ -665,7 +667,7 @@ def graph(id_, height=None):
 def intro_text():
     return ["When you look something up on Wikipedia, you probably picture a person behind the article, someone "
             "who cared enough to write it down. Usually that’s true. But some of Wikipedia’s editors aren’t people at "
-            "all: they’re ", html.B("bots"), ", small programs that fix links, sort articles into categories and update "
+            "all, they’re ", html.B("bots"), ", small programs that fix links, sort articles into categories and update "
             "numbers, day and night. We wanted to know how much of the work they really do. Every night, this page "
             f"collects all article edits of the previous day in {len(WIKIS)} Wikipedia languages and compares them "
             "with what people read that same day, so what you see is always a recent picture of who is writing "
@@ -726,9 +728,11 @@ def story_layout():
             html.Section(className="chapter", id="part2", children=[
                 html.Div("Part 3 · Places", className="chapter-num"),
                 html.H2("Which places is Wikipedia writing about?", className="chapter-title"),
-                html.P(["Many articles are about a place, such as a town, a river or a building. Each dot is one such "
-                        "article that was edited that day, drawn ", html.B("where the place is, not where its editors are"),
-                        ". Wikipedia doesn’t publish where editors are."]),
+                html.P(["Many Wikipedia articles describe geographical locations, such as towns, rivers or buildings. "
+                        "Each dot represents an article edited on the selected day and is positioned according to ",
+                        html.B("the location described in that article, not the location of its editors"),
+                        ". For example, an edit to the article about the Eiffel Tower would appear in Paris, "
+                        "regardless of where the editor was based."]),
                 card("Edited articles about places",
                      "Sized by number of edits, coloured by who made most of them. Scroll to zoom, hover for the article.",
                      html.Div(className="fig-controls", children=[
@@ -753,7 +757,7 @@ def story_layout():
             html.Div(className="big-head", children=[
                 html.Div("Part 4 · Readers", className="chapter-num"),
                 html.H2("Do editors work on what readers read?", className="big-title"),
-                html.P(["Readers leave pageviews, editors leave edits. Here we set the two side by side: for the "
+                html.P(["Readers leave pageviews, and editors leave edits. Here we set the two side by side: for the "
                         "recorded day or, with ", html.B("Last hour (live)"), ", the edits of the past hour next to the "
                         "latest hour of pageviews Wikimedia has published. Click a bar in the two top-10 lists to see that article's daily views over the last 30 days in the chart at the bottom "
                         "right, and whether its moment was a one-day spike or lasted."],
@@ -861,9 +865,8 @@ if WIKIS:
         share = bot_share(wiki)
         ranked = sorted(WIKIS, key=bot_share, reverse=True)
         hi, lo = ranked[0], ranked[-1]
-        note = f"{fmt(s['edits'])} article edits that day · {s['human_editors']:,} people · {s['bots']:,} bots"
-        share_text = [
-            html.B(f"In {lang_name(wiki)}, bots made {share:.0f}% of all article edits"),
+        note = f"{lang_name(wiki)}: {fmt(s['edits'])} article edits · {s['human_editors']:,} people · {s['bots']:,} bots"
+        share_text = [            html.B(f"In {lang_name(wiki)}, bots made {share:.0f}% of all article edits"),
             f" ({fmt(s['bot_edits'])} of {fmt(s['edits'])}), even though they were only {s['bots']:,} accounts "
             f"against {s['human_editors']:,} human editors. ",
             f"Across languages the share ranges from {bot_share(lo):.0f}% ({lang_name(lo)}) to "
