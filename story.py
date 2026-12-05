@@ -658,12 +658,28 @@ def graph(id_, height=None):
 
 
 def intro_text():
-    return ["Wikipedia is written by volunteers, but not only by people: registered ", html.B("bots"),
-            " fix links, add categories and update figures, often around the clock. To see how much of the work "
-            f"they do, we recorded every article edit made on {day_text()} in {len(WIKIS)} language editions "
-            f"({fmt(sum(D['summary'][w]['edits'] for w in WIKIS))} edits) and compared them with what readers "
-            "looked at the same day." + (f" Use the day picker at the top to compare it with {len(DAYS) - 1} other "
-                                         f"recent day{'s' if len(DAYS) > 2 else ''}." if len(DAYS) > 1 else "")]
+    """The introduction; reads right for the pinned story day and for each recent day in the picker."""
+    opening = ["When you look something up on Wikipedia, you probably picture a person behind the article, "
+               "someone who cared enough to write it down. Usually that's true. But some of Wikipedia's editors "
+               "aren't people at all: they're ", html.B("bots"), ", small programs that fix links, sort articles "
+               "into categories and update numbers, day and night. We wanted to know how much of the work they "
+               "really do. "]
+    edits = fmt(sum(D["summary"][w]["edits"] for w in WIKIS))
+    story_day = DAYS[DEFAULT_DAY]["meta"].get("day") if DEFAULT_DAY in DAYS else None
+    if D["meta"].get("day") == story_day:
+        text = (f"So we took one day, {day_text()}, recorded every article edit in {len(WIKIS)} languages, "
+                f"{edits} edits in all, and set them next to what people were reading that same day. "
+                "That day is our story.")
+        if len(DAYS) > 1:
+            text += (" But Wikipedia never stops, so the page also keeps the most recent days, collected every "
+                     "night: pick one at the top to see what bots and people are doing on Wikipedia right now.")
+    else:
+        d = date.fromisoformat(story_day) if story_day else None
+        text = (f"You're looking at {day_text()}, one of the recent days the page collects every night: every "
+                f"article edit in {len(WIKIS)} languages, {edits} edits in all, next to what people read that "
+                "day. It shows what bots and people are doing on Wikipedia right now."
+                + (f" The story itself is built on {d:%A} {d.day} {d:%B %Y}." if d else ""))
+    return opening + [text]
 
 
 def footnote_text():
