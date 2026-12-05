@@ -1019,13 +1019,21 @@ if WIKIS:
         sh, sb = swing(human), swing(bot)
         swings = {w: swing(D["hourly"][w][0]) for w in WIKIS if swing(D["hourly"][w][0])}
         flat, peaked = min(swings, key=swings.get), max(swings, key=swings.get)
+        s_ = D["summary"][wiki]
+        per_bot = s_["bot_edits"] / s_["bots"] if s_["bots"] else None
+        per_human = (s_["edits"] - s_["bot_edits"]) / s_["human_editors"] if s_["human_editors"] else None
+        ph = peak_hour(bot)
+        at_peak = (f" At {ph:02d}:00 UTC, bots made {pct(bot[ph], bot[ph] + human[ph]):.0f}% of all {name} "
+                   "edits." if ph is not None and bot[ph] + human[ph] else "")
         items = [(
             "A few bots do a large share of the work.",
             f"Across all {len(WIKIS)} languages, bots made {pct(bots_all, total):.0f}% of article edits. In "
             f"{name} it was {share:.0f}%, by just {D['summary'][wiki]['bots']:,} bot accounts against "
             f"{D['summary'][wiki]['human_editors']:,} people. Between languages the share ranges from "
             f"{bot_share(ranked[0]):.0f}% ({lang_name(ranked[0])}) to {bot_share(ranked[-1]):.0f}% "
-            f"({lang_name(ranked[-1])}), so each community decides how much it automates.")]
+            f"({lang_name(ranked[-1])}), so how much is automated differs a lot between languages."
+            + (f" On average, one {name} bot made {per_bot:,.0f} edits that day, one person {per_human:.0f}."
+               if per_bot and per_human else ""))]
 
         rhythm = (f"Human editing follows the time zones where a language is spoken: {lang_name(flat)}, edited "
                   f"from around the world, varies only {swings[flat]:.1f}× between its busiest and quietest hour, "
@@ -1033,17 +1041,19 @@ if WIKIS:
         if sh and sb and sb > sh * 1.5:
             items.append(("People follow the sun, bots follow their schedule.", rhythm +
                           f"In {name}, bot activity swings {sb:.0f}× and peaks at {peak_hour(bot):02d}:00 UTC, "
-                          "when their jobs run, not when people are awake."))
+                          "when they are scheduled, not when people are awake." + at_peak))
         elif sh and sb and sb < sh / 1.5:
             items.append(("People follow the sun, bots work around the clock.", rhythm +
                           f"In {name}, bots are steadier than people ({sb:.1f}× against {sh:.1f}×): "
-                          "they keep editing through the night."))
+                          "they keep editing through the night." + at_peak))
         else:
             items.append(("People follow the sun.", rhythm +
                           (f"In {name}, bots have about the same daily swing as people ({sb:.1f}×)." if sb
-                           else f"In {name}, bots worked in bursts, with some hours empty.")))
+                           else f"In {name}, bots worked in bursts, with some hours empty.") + at_peak))
 
         top = D["top_viewed"][wiki][0][0] if D["top_viewed"][wiki] else None
+        on_top = pct(sum(edits_of(wiki, t, False) for t, _ in D["top_viewed"][wiki][:OVERLAP_N]),
+                     D["summary"][wiki]["edits"])
         same = "the same" if len(both_h) == len(both_all) else str(len(both_h))
         items.append((
             "Editing and reading are different worlds, except on the big story of the day." if top and
@@ -1051,19 +1061,38 @@ if WIKIS:
             else "Editing and reading are different worlds.",
             f"Only {len(both_all)} of the {OVERLAP_N} most read {name} articles were among the {OVERLAP_N} most "
             f"edited ({same} when bots are left out), and {unedited} were not edited at all. "
-            + meeting_point(wiki)))
+            + meeting_point(wiki)
+            + (f" Altogether, the {OVERLAP_N} most read articles got only {on_top:.0f}% of all {name} edits."
+               if D["summary"][wiki]["edits"] else "")))
 
-        if geo_b > geo_h * 1.3:
-            title = "Bots do a lot of their work on places."
+        if geo_b > geo_h * 2:
+            title = "Bots do much more of their work on places than people."
+        elif geo_b > geo_h * 1.3:
+            title = "Places take a little more of bots' work than people's."
+        elif geo_h > geo_b * 2:
+            title = "People do much more of their work on places than bots."
         elif geo_h > geo_b * 1.3:
-            title = "People, more than bots, work on places."
+            title = "Places take a little more of people's work than bots'."
         else:
             title = "Bots and people spend a similar share of their work on places."
         items.append((title,
                       f"In {name}, {geo_b:.0f}% of bot edits and {geo_h:.0f}% of human edits were on articles with "
-                      "coordinates. The map shows which places Wikipedia was working on, not where editors live."))
-        return [html.P(className="takeaway", children=[html.B(f"{i}. {t}"), html.Br(), body])
-                for i, (t, body) in enumerate(items, 1)]
+                      f"coordinates: {len(D['geo'][wiki]):,} different places, from towns to rivers, changed in a "
+                      "single day."))
+        paras = [html.P(className="takeaway", children=[html.B(f"{i}. {t}"), html.Br(), body])
+                 for i, (t, body) in enumerate(items, 1)]
+
+        # the answer to the research question
+        answer = ("Mostly people. Many volunteers write most of Wikipedia, but a small group of bots does a "
+                  "surprisingly large share of the work. Both of them write about places all over the world, yet "
+                  "mostly away from what readers read: the articles people open most are rarely the ones being "
+                  "edited." if share < 50 else
+                  "Mostly bots. A small group of programs does most of the work, while people write the rest. Both "
+                  "of them write about places all over the world, yet mostly away from what readers read: the "
+                  "articles people open most are rarely the ones being edited.")
+        paras.append(html.P(className="takeaway answer", children=[
+            html.B("Most importantly, who is writing Wikipedia?"), html.Br(), answer]))
+        return paras
 
 
 
