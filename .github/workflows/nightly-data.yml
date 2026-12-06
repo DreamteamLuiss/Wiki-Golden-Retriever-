@@ -5,7 +5,7 @@ name: Nightly data update
 
 on:
   schedule:
-    - cron: "30 9 * * *"   # 09:30 UTC (10:30 Berlin): yesterday's pageviews are published by about 08:00 UTC
+        - cron: "47 9 * * *"   # 09:47 UTC (10:47 Berlin): yesterday's pageviews are published by about 08:00 UTC
   workflow_dispatch:        # "Run workflow" button on the Actions tab, to run it by hand
 
 permissions:
