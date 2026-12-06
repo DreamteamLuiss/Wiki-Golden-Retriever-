@@ -140,8 +140,6 @@ Without `--no-push`, `update.py` commits and pushes the archive itself. Output i
 
 ## Team and contributions
 
-Full breakdown of who owns which files and functions: [docs/TEAM_SPLIT.md](docs/TEAM_SPLIT.md).
-
 | Member | Contribution |
 |---|---|
 | Ivan | Data collection and processing: `ingest.py`, `db.py`, `prepare.py`, `update.py` (nightly archive), `data/` |
