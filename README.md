@@ -2,6 +2,8 @@
 
 An explorable explanation for the Data Visualisation final project.
 
+If interested, open this public repository of ours for the files on GitHub:**Repository (updated every night with the newest data):** https://github.com/DreamteamLuiss/Wiki-Golden-Retriever-
+
 **Central question:** bots or people, who is really editing Wikipedia, which places are they writing about,
 and are they working on the articles people actually read?
 
