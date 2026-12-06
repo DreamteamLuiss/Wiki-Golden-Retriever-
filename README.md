@@ -95,15 +95,6 @@ the new days to `main` (commit "Daily archive: ..."). No one's computer has to b
 pulls `main` gets the newest days. To run it by hand: the repository's **Actions** tab, *Nightly data update*,
 **Run workflow**. Each run's log is kept as an artifact (`update-log`).
 
-**By hand, on your own computer** (for testing; don't schedule it as well, or two copies push the same days):
-
-```bash
-python update.py --no-push    # collect the missing days into data/days/ without uploading them
-```
-
-Without `--no-push`, `update.py` commits and pushes the archive itself. Output is logged to `data/update.log`;
-`--keep 5` changes the window size.
-
 ## Sources
 
 - **Wikimedia EventStreams**, `recentchange` stream: https://stream.wikimedia.org/v2/stream/recentchange
