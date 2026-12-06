@@ -90,7 +90,7 @@ opens on the **newest** day and has a **day picker** under the title with the 3 
 Archived days are stored compressed (`.csv.gz`, about 2 MB per day).
 
 **Every night on GitHub.** The workflow [`.github/workflows/nightly-data.yml`](.github/workflows/nightly-data.yml)
-runs `update.py` on GitHub's servers at 09:30 UTC, when the previous day's pageviews have been published, and pushes
+runs `update.py` on GitHub's servers at 09:47 UTC, when the previous day's pageviews have been published, and pushes
 the new days to `main` (commit "Daily archive: ..."). No one's computer has to be on, and anyone who downloads or
 pulls `main` gets the newest days. To run it by hand: the repository's **Actions** tab, *Nightly data update*,
 **Run workflow**. Each run's log is kept as an artifact (`update-log`).
