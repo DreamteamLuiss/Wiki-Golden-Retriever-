@@ -133,6 +133,6 @@ pulls `main` gets the newest days. To run it by hand: the repository's **Actions
 
 | Member | Contribution |
 |---|---|
-| Ivan | Data collection and processing: `ingest.py`, `db.py`, `prepare.py`, `update.py` (nightly archive), `data/` |
-| Sam | Story Parts 1–3 (bots, time, places map), introduction and conclusion in `story.py`; `docs/CONCLUSIONS.md` |
-| Matus | Part 4 readers vs editors and the live views: `live.py`, `pageviews.py`, `dashboard.py`; slides and demo video |
+| Ivan | Tasks related to data collection and processing, initial idea, and preliminary sketches: `ingest.py`, `db.py`, `prepare.py`, `update.py` (nightly archive), `data/` |
+| Sam | Visualization improvements, in particular story Parts 1–2 (bots, time, places map), introduction and conclusion in `story.py`; `docs/CONCLUSIONS.md`, slides |
+| Matus | Visualization creation, improvements and refinement in Parts 3-4 readers vs editors and the live views such as: `live.py`, `pageviews.py`, `dashboard.py`; demo video and slide improvement |
