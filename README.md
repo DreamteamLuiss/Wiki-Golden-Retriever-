@@ -35,8 +35,9 @@ prepare.py        turns one day of edits into the CSV files the page reads
 update.py         nightly job: rolling archive of recent days, pushed to GitHub
 db.py             SQLite schema shared by ingest.py and the readers
 data/             data/days/: the 3 most recent days (written by update.py only); data/*.csv: the first day, used before the first nightly run
-docs/             CONCLUSIONS.md (takeaways, methods, limitations), slides and demo video
+docs/             CONCLUSIONS.md (takeaways, methods, limitations),
 legacy/           leftovers from the original dashboard project
+slides and demo video in the separate files
 ```
 
 The Python files stay in the project folder on purpose: they import each other by name, and the nightly
