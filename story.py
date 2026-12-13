@@ -1087,14 +1087,17 @@ if WIKIS:
         paras = [html.P(className="takeaway", children=[html.B(f"{i}. {t}"), html.Br(), body])
                  for i, (t, body) in enumerate(items, 1)]
 
-        # the answer to the research question
-        answer = ("Mostly people. Many volunteers write most of Wikipedia, but a small group of bots does a "
-                  "surprisingly large share of the work. Both of them write about places all over the world, yet "
-                  "mostly away from what readers read: the articles people open most are rarely the ones being "
-                  "edited." if share < 50 else
-                  "Mostly bots. A small group of programs does most of the work, while people write the rest. Both "
-                  "of them write about places all over the world, yet mostly away from what readers read: the "
-                  "articles people open most are rarely the ones being edited.")
+        # the answer to the research question: across all languages of the day, like the opening cards
+        all_share = pct(sum(D["summary"][w]["bot_edits"] for w in WIKIS), sum(D["summary"][w]["edits"] for w in WIKIS))
+        answer = (f"Mostly people. Across all {len(WIKIS)} languages, volunteers make most of the edits, but a small "
+                  "group of bots does a surprisingly large share of the work. Both of them write about places all "
+                  "over the world, yet mostly away from what readers read: the articles people open most are rarely "
+                  "the ones being edited." if all_share < 50 else
+                  f"Mostly bots. Across all {len(WIKIS)} languages, a small group of programs made most of the edits, "
+                  "while people wrote the rest. Both of them write about places all over the world, yet mostly away "
+                  "from what readers read: the articles people open most are rarely the ones being edited.")
+        if (share >= 50) != (all_share >= 50):  # the selected language differs from the overall picture
+            answer += f" In {name} that day, {'bots' if share >= 50 else 'people'} made {max(share, 100 - share):.0f}% of the edits."
         paras.append(html.P(className="takeaway answer", children=[
             html.B("Most importantly, who is writing Wikipedia?"), html.Br(), answer]))
         return paras
